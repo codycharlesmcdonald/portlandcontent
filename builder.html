@@ -274,9 +274,11 @@ body[data-couple="1"] details.gen{display:none}
       <button class="btn sm" type="button" data-add="questions">Add a question</button>
     </details>
 
-    <details class="gen"><summary>Delivery and access</summary>
+    <details class="gen" id="delivBox"><summary>Delivery and access</summary>
+      <p class="note">Every proposal says how the files reach them and how long they can watch and download them (Cody, comment 10543757295). It won't publish without both.</p>
       <label class="f"><span>The line</span><textarea rows="3" data-k="delivery"></textarea></label>
-      <div class="live"><button class="btn sm" type="button" data-deliv="films">Films only</button><button class="btn sm" type="button" data-deliv="photos">Films and photos</button><button class="btn sm" type="button" data-deliv="">Leave it out</button></div>
+      <div class="live"><button class="btn sm" type="button" data-deliv="films">Films only</button><button class="btn sm" type="button" data-deliv="photos">Films and photos</button></div>
+      <p class="msg warn" id="delivMsg" aria-live="polite"></p>
     </details>
 
     <details class="gen"><summary>The close</summary>
@@ -391,6 +393,14 @@ body[data-couple="1"] details.gen{display:none}
   }
   /* the Couple guide design draws the real guide from the couple's profile (couple-guide.js), not the proposal layout */
   function isCouple(){ return data && data.design === 'couple'; }
+  /* both halves of the delivery line (Sam Fong Wilson's planner, Nov 24; Cody, comment 10543757295, and again on comment 10555117301) */
+  function delivGap(){
+    if (isCouple()) return '';
+    var t = String(data.delivery || '');
+    var how = /showcase|gallery|download|drive|link|vimeo/i.test(t), long = /no end date|stays? up|for good|forever|as long as|never (?:come|taken) down/i.test(t);
+    return !t.trim() ? 'Add the delivery line: how the files reach them and how long they stay up.' : !how ? 'Say how the files reach them.' : !long ? 'Say how long they can watch and download them, like "It stays up with no end date."' : '';
+  }
+  function delivState(){ var g = delivGap(); $('delivMsg').textContent = g; }
   var cgBase = null, cgWait = CoupleGuide.load(location.origin + '/couple-guide-base.html').then(function (t) { cgBase = t; }, function () { cgBase = ''; });
   function guide(){ return cgBase ? CoupleGuide.fill(cgBase, data.couple) : '<p style="font:16px sans-serif;padding:24px">Loading the guide…</p>'; }
   function guidePage(out){
@@ -497,7 +507,7 @@ body[data-couple="1"] details.gen{display:none}
     $('mtm').hidden = !data.pay.monthly;
     $('slugShow').textContent = data.slug || '…';
     $('verSlug').textContent = data.slug || 'this page'; $('versions').innerHTML = ''; $('verMsg').textContent = '';
-    colors(); brandNote(); designNote(); cgState();
+    colors(); brandNote(); designNote(); cgState(); delivState();
   }
 
   function colors(){
@@ -577,6 +587,7 @@ body[data-couple="1"] details.gen{display:none}
         cgState();
       }
       if (k === 'calendar.mode') drawList('calendar.items');
+      if (k === 'delivery') delivState();
       $('slugShow').textContent = data.slug || '…';
       return changed();
     }
@@ -598,7 +609,7 @@ body[data-couple="1"] details.gen{display:none}
     if (a) { get(data, a).push(LISTS[a].make()); drawList(a); changed(); var all = document.querySelectorAll('[data-list="' + a + '"] .it'); var last = all[all.length - 1]; if (last) { var x = last.querySelector('input,textarea'); if (x) x.focus(); } }
     if (rm) { get(data, rm).splice(Number(b.getAttribute('data-i')), 1); drawList(rm); if (rm === 'picks.items') drawList('calendar.items'); changed(); }
     if (mv) { var arr = get(data, mv), i = Number(b.getAttribute('data-i')), j = i + Number(b.getAttribute('data-d')); var t = arr[i]; arr[i] = arr[j]; arr[j] = t; drawList(mv); changed(); }
-    if (dv !== null) { data.delivery = dv ? DELIV[dv] : ''; document.querySelector('[data-k="delivery"]').value = data.delivery; changed(); }
+    if (dv !== null) { data.delivery = dv ? DELIV[dv] : ''; document.querySelector('[data-k="delivery"]').value = data.delivery; delivState(); changed(); }
   });
 
   $('open').addEventListener('change', function () { var v = this.value.split('|'); if (v[0] === 'pub') { $('startBox').open = true; openSlug(v[2], v[1]); } else open(this.value); });
@@ -850,6 +861,7 @@ body[data-couple="1"] details.gen{display:none}
     if (busy) return;
     if (!data.client.name) { m.className = 'msg bad'; m.textContent = 'Add the client name first.'; return; }
     if (!/^[a-z0-9][a-z0-9-]{1,59}$/.test(s || '') || RESERVED.indexOf(s) > -1) { m.className = 'msg bad'; m.textContent = 'Pick another web address. It needs letters, numbers and dashes, and it can’t be one of the site’s own pages.'; return; }
+    var dg = delivGap(); if (dg) { m.className = 'msg bad'; m.textContent = dg + ' It’s under Delivery and access.'; $('delivBox').open = true; return; }
     if (!key) { m.className = 'msg warn'; m.textContent = 'Connect this device first, below.'; return; }
     busy = true; m.className = 'msg'; m.textContent = 'Publishing…';
     var t = T(), repoApi = 'https://api.github.com/repos/' + OWNER + '/' + t.repo, api = repoApi + '/contents/' + s + '.html', H = { Authorization: 'Bearer ' + key, Accept: 'application/vnd.github+json' };
