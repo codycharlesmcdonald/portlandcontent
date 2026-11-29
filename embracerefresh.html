@@ -5,9 +5,9 @@
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>Boudoir Bible, a plan for Peekaboo Boudoir</title>
 <meta name="robots" content="noindex,nofollow">
-<meta name="description" content="A plan for Boudoir Bible from Portland Content: three starting points, or build your own mix piece by piece.">
+<meta name="description" content="A plan for Boudoir Bible from Portland Content: the re-edit of your course, with every other piece priced on its own.">
 <meta property="og:title" content="Boudoir Bible, a plan for Peekaboo Boudoir">
-<meta property="og:description" content="A plan for Boudoir Bible from Portland Content: three starting points, or build your own mix piece by piece.">
+<meta property="og:description" content="A plan for Boudoir Bible from Portland Content: the re-edit of your course, with every other piece priced on its own.">
 <meta property="og:type" content="website">
 <meta property="og:image" content="https://portlandcontent.com/img/embrace-hero.jpg">
 <meta name="twitter:card" content="summary_large_image">
@@ -23,17 +23,8 @@
 /* the two tabs in the title, as on the Vivian Lee page */
 .pcp.d-embrace .title h1.names{display:flex; flex-wrap:wrap; align-items:baseline; gap:0 .28em; font-size:clamp(40px,6.6vw,88px)}
 .names .amp{font-style:italic; color:var(--accent); font-size:.62em; padding-inline:.04em}
-.vtab{all:unset; cursor:pointer; position:relative; color:var(--ink); opacity:.28; transition:opacity .5s ease}
-.vtab:hover{opacity:.55}
-.vtab[aria-selected="true"]{opacity:1}
-.vtab::after{content:""; position:absolute; left:0; right:0; bottom:-.08em; height:2px; background:var(--accent); transform:scaleX(0); transform-origin:left; transition:transform .5s ease}
-.vtab[aria-selected="true"]::after{transform:scaleX(1)}
-.vtab:focus-visible{outline:2px solid var(--accent); outline-offset:8px}
-.tabhint{margin:14px 0 0; color:var(--mute); font-size:15px}
-.tabhint button{all:unset; cursor:pointer; color:var(--accent); text-decoration:underline; text-underline-offset:3px}
-@media (prefers-reduced-motion:reduce){ .vtab, .vtab::after{transition:none} }
 
-/* tab 2: the itemized scope, the retired page's styles scoped here */
+/* the itemized pieces, the retired page's styles scoped here */
 #v-scope{--band:var(--bg-2); --slate:#4E5A70; --glow:rgba(157,90,49,.10); --on-accent:#FFFFFF; padding-block:0 24px}
 #v-scope .wrap{max-width:1040px; margin:0 auto; padding-left:max(16px, env(safe-area-inset-left,0px)); padding-right:max(16px, env(safe-area-inset-right,0px))}
 @media (min-width:700px){ #v-scope .wrap{padding-left:max(28px, env(safe-area-inset-left,0px)); padding-right:max(28px, env(safe-area-inset-right,0px))} }
@@ -55,19 +46,7 @@
 @media (max-width:520px){ #v-scope .top .wrap{column-gap:14px} #v-scope .phototog{font-size:13px} #v-scope .brand small{display:none} #v-scope .htotal b{font-size:24px} #v-scope .htotal span{font-size:13px} }
 
 #v-scope .hero{position:relative; padding-block:clamp(40px,6vw,72px) clamp(36px,5vw,60px); border-bottom:1px solid var(--rule)}
-#v-scope .pick-k{font-size:15px; color:var(--mute)}
-#v-scope .pick-plan{display:grid; gap:2px; margin:6px 0 0}
-#v-scope .pick-plan button{appearance:none; background:none; border:0; padding:0; text-align:left; cursor:pointer; color:var(--mute);
-  font-family:var(--display); font-size:clamp(32px,4.8vw,60px); line-height:1.04; letter-spacing:-.01em; transition:color .3s ease, opacity .3s ease}
-#v-scope .pick-plan button[aria-pressed="true"]{color:var(--ink)}
-#v-scope .pick-plan button[aria-pressed="false"]{opacity:.38}
-#v-scope .pick-plan button[aria-pressed="false"]:hover{opacity:.7}
-#v-scope .pick-plan button i{color:var(--accent)}
-#v-scope .mixline{margin-top:14px; font-size:15px; color:var(--mute); min-height:1.6em}
-#v-scope .mixline button{appearance:none; background:none; border:0; padding:0; font:inherit; color:var(--accent); text-decoration:underline; text-underline-offset:3px; cursor:pointer}
 #v-scope .lede{display:block; margin-top:22px; max-width:56ch; font-size:clamp(18px,1.7vw,21px); line-height:1.55}
-#v-scope .lede[data-plan]{display:none}
-#v-scope[data-start="A"] .lede[data-plan="A"], #v-scope[data-start="B"] .lede[data-plan="B"], #v-scope[data-start="AB"] .lede[data-plan]{display:block}
 #v-scope .intro{margin-top:16px; max-width:62ch; color:var(--mute)}
 
 #v-scope .sec{margin-top:clamp(56px,8vw,96px)}
@@ -207,10 +186,10 @@
 <div id="proposal"><noscript><p style="padding:24px">This proposal needs JavaScript. Write to cody@macfilmproductions.com and I’ll send it another way.</p></noscript></div>
 
 <template id="scope-tpl">
-<article class="view" id="v-scope" role="tabpanel" aria-labelledby="tab-scope" hidden>
+<article class="view" id="v-scope">
 <div class="top">
   <div class="wrap">
-    <span class="brand">Boudoir Bible<small>Your own mix</small></span>
+    <span class="brand">Boudoir Bible</span>
     <button type="button" class="phototog" id="phototog" aria-pressed="true">Photos</button>
     <a class="htotal" id="htotal" href="#s-cost" aria-live="polite"><span>Your total</span><b class="tab" id="tb-sum"></b></a>
   </div>
@@ -218,15 +197,8 @@
 
 <section class="hero">
   <div class="wrap">
-    <p class="pick-k">Pick a starting point</p>
-    <div class="pick-plan" role="group" aria-label="Starting point">
-      <button type="button" data-start="A" aria-pressed="true">Boudoir Bible, <i>re-edited</i></button>
-      <button type="button" data-start="B" aria-pressed="false">Boudoir Bible, <i>reproduced</i></button>
-    </div>
-    <p class="mixline"></p>
-    <p class="lede" data-plan="A">We recut the course you already have as Boudoir Bible, give it a new look, and have it ready to relaunch before the holidays.</p>
-    <p class="lede" data-plan="B">We film the whole course again in your studio in December, add a new module on light, and have it ready to launch in February.</p>
-    <p class="intro">Every piece is priced on its own here, in case something in between fits you better. Pick a starting point, switch pieces on or off, and the dates and the cost update as you go.</p>
+    <p class="lede">We recut the course you already have as Boudoir Bible, give it a new look, and have it ready to relaunch before the holidays.</p>
+    <p class="intro">The re-edit starts switched on, and every other piece is priced on its own. Switch pieces on or off, and the dates and the cost update as you go.</p>
   </div>
 </section>
 
@@ -242,7 +214,7 @@
         <li class="piece" data-id="relessons">
           <label class="tick"><input type="checkbox" id="p-relessons" aria-label="Your lessons, re-edited"><span class="box"></span></label>
           <div><h3>Your lessons, re-edited</h3>
-          <p class="d">We recut all 17 lessons from your original footage. Each one gets a tighter edit around your key adjustments, color, cleaned-up sound, licensed music, captions, the new title look, and your finished images brought up full frame beside the moment that made them.</p>
+          <p class="d">We recut all 17 lessons from your original footage. Each one gets a tighter edit around your key adjustments, color, cleaned-up sound, licensed music, captions, and the new title look, with callouts for your cues and your finished images brought up full frame beside the moment that made them. There's nothing to film, and the lessons are ready for Podia by December 22.</p>
           <p class="note"></p></div>
           <div class="pr"></div>
         </li>
@@ -322,11 +294,6 @@
     </div>
   </section>
 
-  <section class="sec" id="s-qs">
-    <h2>A few questions</h2>
-    <p class="sub">Your answers shape the plan before anything is final.</p>
-    <div><ol class="qs" id="qs"></ol></div>
-  </section>
   </div>
 </div>
 </article>
@@ -374,41 +341,15 @@
   {
    "heading": "What your footage gave us",
    "text": "About 52 minutes from one camera, shot in 4K. All five Senses are taught to camera, and the Booty, Midsection and Arms lessons are there as you teach while you shoot. The 4K lets us punch in on your hands and the model's adjustments.\n\nThe camera sound runs hot in a few places, so we clean it up, and the Senses scenes get licensed music where a song was playing in the room. If a separate recorder was running that day, send those files and the lessons will sound even better."
-  },
-  {
-   "heading": "What every lesson gets",
-   "text": "A tighter edit around your key adjustments, color, cleaned-up sound, licensed music and captions. The new Boudoir Bible title look, with callouts for your cues and your finished images brought up full frame beside the moment that made them."
   }
  ],
  "packages": {
-  "label": "Pick a starting point",
-  "items": [
-   {
-    "name": "Boudoir Bible, re-edited",
-    "price": 920,
-    "deliverables": "All 17 lessons recut from your footage\nColor, cleaned-up sound, licensed music and captions\nThe new title look, with your finished images full frame\nA 60 to 90 second trailer and three vertical promos\nReady for Podia by December 22",
-    "note": "Nothing to film.",
-    "recommended": false
-   },
-   {
-    "name": "The re-edit and a studio film",
-    "price": 2675,
-    "deliverables": "Everything in the re-edit\nA two to three minute film about Peekaboo for your site and social, with a vertical version\nFilmed in your studio on one day in December",
-    "note": "The overview film you liked, on its own day.",
-    "recommended": true
-   },
-   {
-    "name": "Boudoir Bible, filmed again",
-    "price": 7965,
-    "deliverables": "21 new lessons filmed in your studio on December 15 and 16\nA new module on light\nThe studio overview film\nA trailer and six vertical promos\nThe Posing Deck, redesigned with your new images\nLive in February",
-    "note": "",
-    "recommended": false
-   }
-  ],
-  "pick": 1
+  "label": "",
+  "items": [],
+  "pick": 0
  },
  "picks": {
-  "label": "Pick a starting point",
+  "label": "",
   "addLabel": "Add to it",
   "hold": "December 11",
   "items": [],
@@ -448,7 +389,8 @@
  "questions": [
   "Was a separate audio recorder running on the December shoot? If so, can you send those files?",
   "Can you send your finished images for each pose, including the two Booty poses?",
-  "Which starting point feels right to you?"
+  "Would you like to be on camera in the welcome? A short to-camera piece in your studio is the one bit of filming the re-edit could add.",
+  "Do you offer any products we should work into the course or the overview film?"
  ],
  "delivery": "Your lessons come as 1080p files ready for Podia, with high resolution masters of every lesson and promo. Everything goes in a private Vimeo showcase made for you, with downloads on, and it stays up with no end date.",
  "close": {
@@ -459,7 +401,7 @@
   "email": "cody@macfilmproductions.com"
  },
  "send": {
-  "button": "Send me your pick"
+  "button": "Send me your answers"
  },
  "saved": "2026-11-26T18:45:48.731Z",
  "studioSite": "portlandcontent.com",
@@ -470,40 +412,37 @@
 <script>
 (function(){
 'use strict';
-/* tab 1: the builder's pitch, drawn by proposal.js */
+/* the builder's letter, footage notes and sample lesson, drawn by proposal.js */
 var host=document.getElementById('proposal');
 try{ PCProposal.render(JSON.parse(document.getElementById('pitch-data').textContent), host); }
 catch(e){ host.textContent='This proposal could not load. Write to cody@macfilmproductions.com.'; return; }
 var pitch=host.querySelector('main > article.view'), main=pitch.parentNode, jump=host.querySelector('.jump');
-pitch.id='v-pitch'; pitch.setAttribute('role','tabpanel'); pitch.setAttribute('aria-labelledby','tab-pitch');
+pitch.id='v-pitch';
 main.appendChild(document.getElementById('scope-tpl').content.cloneNode(true));
 var SC=document.getElementById('v-scope');
 
-/* the two tabs in the title */
-var h1=host.querySelector('.title h1');
-h1.className='names'; h1.setAttribute('role','tablist'); h1.setAttribute('aria-label','Two ways to read the plan');
-h1.innerHTML='<button class="vtab" role="tab" id="tab-pitch" aria-controls="v-pitch" aria-selected="true" data-v="pitch">Starting <em>points</em></button>'+
-  '<span class="amp" aria-hidden="true">&amp;</span>'+
-  '<button class="vtab" role="tab" id="tab-scope" aria-controls="v-scope" aria-selected="false" data-v="scope">Your own <em>mix</em></button>';
-var hint=document.createElement('p'); hint.className='tabhint'; hint.id='tabhint';
-h1.parentNode.appendChild(hint);
-var tabs=[].slice.call(h1.querySelectorAll('.vtab'));
-function show(v, focus, keepScroll){
-  if(v!=='scope') v='pitch';
-  tabs.forEach(function(t){ var on=t.getAttribute('data-v')===v; t.setAttribute('aria-selected',on?'true':'false'); t.tabIndex=on?0:-1; if(on&&focus) t.focus(); });
-  pitch.hidden=(v!=='pitch'); SC.hidden=(v!=='scope'); if(jump) jump.hidden=(v!=='pitch');
-  hint.innerHTML= v==='pitch' ? 'Rather pick piece by piece? <button type="button" data-go="scope">Build your own mix</button> with every piece priced on its own.' : 'Or go back to <button type="button" data-go="pitch">the three starting points</button>.';
-  try{ history.replaceState(null,'','#'+v); }catch(e){}
-  if(!keepScroll){ var t=h1.getBoundingClientRect().top+window.scrollY-24; if(window.scrollY>t) window.scrollTo(0,t); }
-}
-tabs.forEach(function(t,i){
-  t.addEventListener('click',function(){ show(t.getAttribute('data-v')); });
-  t.addEventListener('keydown',function(e){ if(e.key==='ArrowRight'||e.key==='ArrowLeft'){ e.preventDefault(); show(tabs[(i+1)%2].getAttribute('data-v'),true); } });
-});
-hint.addEventListener('click',function(e){ var b=e.target.closest('[data-go]'); if(b) show(b.getAttribute('data-go')); });
-show(location.hash==='#scope'?'scope':'pitch', false, true);
+/* one plan (Cody, artifact comment 23a03058, Nov 29: the starting points were redundant): the letter, the footage notes and the
+   sample lesson lead into the pieces, and the questions and delivery close it */
+var end=document.createElement('article'); end.className='wrap view'; end.id='v-end';
+var build=document.getElementById('build'), terms=pitch.querySelector('.terms');
+if(build) end.appendChild(build);
+if(terms) end.appendChild(terms.closest('section'));
+main.insertBefore(end, SC.nextSibling);
+if(jump) jump.querySelector('.wrap').innerHTML='<a href="#films">A sample lesson</a><a href="#s-pieces">What we\'ll make</a><a href="#s-when">When it happens</a><a href="#s-cost">What it costs</a><a href="#build">Questions</a><a href="#talk">Book a time to talk</a>';
+end.addEventListener('submit', function(e){
+  var form=e.target; if(!form.matches('form.send')) return;
+  e.preventDefault(); e.stopPropagation();
+  var fd=new FormData(form), sent=form.querySelector('.sent');
+  if(!fd.get('name') || !fd.get('email')){ sent.textContent='Add your name and email, and I’ll write back.'; return; }
+  var P=price(state.sel), lines=['Hi Cody,',''];
+  if(state.sel.length){ lines.push('Here are my picks for Boudoir Bible:'); state.sel.forEach(function(x){ var n=NAMES[x]; lines.push('- '+n.charAt(0).toUpperCase()+n.slice(1)); }); lines.push('', 'Total: '+money(P.total)); }
+  form.querySelectorAll('label.q').forEach(function(l){ var a=String(l.querySelector('textarea').value||'').trim(); if(a) lines.push('', l.firstChild.textContent, a); });
+  lines.push('', fd.get('name')+', '+fd.get('email'));
+  location.href='mailto:cody@macfilmproductions.com?subject='+encodeURIComponent('Boudoir Bible | My picks and answers')+'&body='+encodeURIComponent(lines.join('\n'));
+  sent.textContent='Your email app should open with your picks and answers. If it doesn’t, write to cody@macfilmproductions.com and they’ll come straight to me.';
+}, true);
 
-/* tab 2: the itemized scope engine from the retired page, repriced to the Plan A re-scope (lead gen, Nov 26: 2 h re-edit prep with a shoot or 9 h without) and Cody's 10 hour re-edit (comments 10550918336, 10550928445: post columns quartered) */
+/* the itemized pieces: the scope engine from the retired page, repriced to the Plan A re-scope (lead gen, Nov 26: 2 h re-edit prep with a shoot or 9 h without) and Cody's 10 hour re-edit (comments 10550918336, 10550928445: post columns quartered) */
 var R={deck:465, preHr:28.75, scout:201.25, day:1162.5, edit:36, color:33, audio:33, motion:18, music:42, musicA:24, rev:30, deliv:18, lens:1414, mile:0.735, miPerDate:12, lic:0.8};
 var B={
   core:    {share:1.75, alone:1.5, script:2.5, plan:1.0, edit:28, color:4, audio:4, motion:8, music:3, deliv:1.5, lens:true,  dates:['d15','d16']},
@@ -765,13 +704,7 @@ function renderCost(P){
   lock.href='mailto:cody@macfilmproductions.com?subject='+encodeURIComponent('Boudoir Bible | Locking in my quote')+'&body='+encodeURIComponent(body);
 }
 
-function renderQs(){
-  var s=state.sel, q=[];
-  if(has(s,'relessons')) q.push('Would you like to be on camera in the welcome? A short to-camera piece in your studio is the one bit of filming the re-edit could add.');
-  if(has(s,'core')||has(s,'relessons')||has(s,'light')||has(s,'overview')) q.push('Do you offer any products we should work into the course'+(has(s,'overview')?' or the overview film':'')+'?');
-  document.getElementById('qs').innerHTML=q.map(function(t){ return '<li><span>'+t+'</span></li>'; }).join('');
-  document.getElementById('s-qs').hidden=!q.length;
-}
+function renderQs(){} /* the questions live in the answer form at the end (Nov 29) */
 
 function renderRail(P){
   var r=document.getElementById('rail');
