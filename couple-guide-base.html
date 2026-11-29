@@ -1,0 +1,462 @@
+<!-- The builder's couple guide (portlandcontent.com/builder, design Couple guide). couple-guide.js fills the {{tokens}} and
+     the if blocks from the couple's profile in the builder, and turns the result into the macweddingfilms.com code block.
+     Made Nov 29, 2026 from the Hannah & Miguel guide, the newest live one; keep it in step with the live guides and the
+     prices on macweddingfilms.com/collections and /addons. Rules: basecamp-tools/docs/handoffs/COUPLE-GUIDE-FORMAT.md. -->
+<title>{{a}} &amp; {{b}}</title>
+<meta name="robots" content="noindex">
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,300;0,9..144,400;1,9..144,300;1,9..144,400&family=Figtree:wght@400;500;600&display=swap">
+<style>
+/* Couple guide template (Cody, Nov 7, 2026). Fill every [bracket], then follow docs/handoffs/COUPLE-GUIDE-FORMAT.md.
+   Layout: a handmade guide in the spirit of Cody's old Squarespace pricing guides. One quiet column like a
+   letter, his films and photo full width, plain headings, a price list instead of a sales widget, the
+   questions couples ask, and his calendar at the end. Mac Wedding Films palette, one deliberate light look. */
+:root{
+  --paper:#F3F3F3; --paper-2:#FFFFFF; --ink:#06203F; --text:rgba(6,32,63,.86); --muted:rgba(6,32,63,.64);
+  --hair:rgba(6,32,63,.16); --clay:#A55E46; --peach:#F0D1B5;
+  --band:#FFFFFF;
+  --display:"Fraunces", Georgia, "Times New Roman", serif;
+  --body:"Figtree", ui-sans-serif, system-ui, -apple-system, "Segoe UI", Helvetica, Arial, sans-serif;
+  color-scheme:light;
+}
+*{box-sizing:border-box}
+html{background:var(--paper)}
+body{margin:0; background:var(--paper); color:var(--ink); font-family:var(--body); font-size:18px; line-height:1.65; -webkit-font-smoothing:antialiased; overflow-x:hidden}
+body::before{content:""; position:fixed; inset:0 0 auto; height:env(safe-area-inset-top,0px); background:var(--paper); z-index:10}
+.col{max-width:720px; margin:0 auto; padding-left:max(20px, env(safe-area-inset-left,0px)); padding-right:max(20px, env(safe-area-inset-right,0px))}
+.wide{max-width:1040px; margin:0 auto; padding-left:max(20px, env(safe-area-inset-left,0px)); padding-right:max(20px, env(safe-area-inset-right,0px))}
+a{color:var(--clay); text-underline-offset:3px}
+:focus-visible{outline:2px solid var(--clay); outline-offset:4px}
+h1,h2,h3{font-family:var(--display); font-weight:300; color:var(--ink); text-wrap:balance; margin:0}
+p{margin:0}
+.top{display:flex; justify-content:space-between; gap:8px 16px; flex-wrap:wrap; padding-block:22px 0; font-size:15px; color:var(--muted)}
+.top b{font-weight:600; color:var(--ink)}
+
+header.title{text-align:center; padding-block:clamp(48px,9vw,96px) clamp(28px,5vw,44px)}
+header.title h1{font-size:clamp(48px,9vw,96px); line-height:1; letter-spacing:-.02em}
+header.title h1 i{color:var(--clay)}
+header.title p{margin-top:16px; font-family:var(--display); font-style:italic; font-size:clamp(19px,2.4vw,24px); color:var(--muted)}
+
+.note{display:grid; gap:16px; padding-block:8px clamp(48px,7vw,72px); font-size:19px; color:var(--text)}
+.note .sig{font-family:var(--display); font-style:italic; font-size:24px; color:var(--ink)}
+
+section.part{padding-block:clamp(48px,7vw,80px); border-top:1px solid var(--hair)}
+section.part > .col > h2, section.part > .wide > h2{font-size:clamp(32px,4.6vw,46px); line-height:1.1; margin-bottom:12px}
+.intro{color:var(--text); margin-bottom:28px}
+
+/* films */
+.films{display:grid; gap:clamp(40px,6vw,64px)}
+@media (min-width:760px){ .films{grid-template-columns:repeat(2,minmax(0,1fr)); gap:40px} .films .player{aspect-ratio:16/9} }
+.film{display:grid; gap:14px}
+.player{position:relative; width:100%; max-width:100%; aspect-ratio:2.39/1; background:var(--ink); overflow:hidden}
+.player img,.player iframe{position:absolute; inset:0; width:100%; height:100%; border:0; object-fit:cover; display:block}
+.player button{position:absolute; inset:0; width:100%; height:100%; border:0; padding:0; background:transparent; cursor:pointer}
+.player .play{position:absolute; left:18px; bottom:18px; display:inline-flex; align-items:center; gap:10px; background:var(--paper); color:var(--ink); font:500 15px/1 var(--body); padding:11px 16px}
+.player .play::before{content:""; border-style:solid; border-width:6px 0 6px 10px; border-color:transparent transparent transparent currentColor}
+.film h3{font-size:clamp(26px,3vw,32px)}
+.film p{color:var(--text); max-width:62ch}
+.film .alt{font-size:15px; color:var(--muted)}
+
+/* about */
+.about{display:grid; grid-template-columns:minmax(0,1fr) minmax(0,1fr); gap:28px clamp(28px,5vw,56px); align-items:center}
+@media (max-width:760px){ .about{grid-template-columns:minmax(0,1fr)} }
+.about figure{margin:0; display:grid; gap:8px}
+.about img{width:100%; aspect-ratio:4/5; object-fit:cover; object-position:50% 28%; display:block}
+.about figcaption{font-size:14px; color:var(--muted)}
+.about .words{display:grid; gap:16px; color:var(--text)}
+.about .motto{font-family:var(--display); font-style:italic; font-size:24px; color:var(--ink)}
+.facts{list-style:none; margin:6px 0 0; padding:0; border-top:1px solid var(--hair)}
+.facts li{padding-block:10px; border-bottom:1px solid var(--hair); color:var(--text); font-size:16px}
+
+/* included and prices */
+.rows{list-style:none; margin:0; padding:0; border-top:1px solid var(--ink)}
+.rows li{display:grid; grid-template-columns:minmax(0,1fr) auto; gap:4px 24px; padding-block:18px; border-bottom:1px solid var(--hair); align-items:baseline}
+.rows h3{font-size:22px; font-weight:400}
+.rows p{grid-column:1 / -1; color:var(--muted); font-size:16px; max-width:60ch}
+.rows .amt{font-family:var(--display); font-size:22px; font-variant-numeric:lining-nums tabular-nums; text-align:right}
+.rows .amt small{font-family:var(--body); font-size:14px; color:var(--muted); margin-right:6px}
+.small{margin-top:18px; color:var(--muted); font-size:16px}
+
+/* pricing block, matching macweddingfilms.com/collections */
+.pkgs{display:flex; flex-wrap:wrap; border-top:3px double var(--ink); margin-top:8px}
+.pkg{flex:1 1 380px; min-width:0; display:grid; gap:14px; align-content:start; padding:28px 36px 8px 0}
+.pkg + .pkg{border-left:1px solid var(--ink); padding-left:36px; padding-right:0}
+.pkg img{width:100%; max-width:100%; aspect-ratio:3/2; object-fit:cover; display:block}
+.pkg h3{font-size:clamp(28px,3vw,36px)}
+.price{font-family:var(--display); font-size:26px}
+.price small{font-family:var(--body); font-size:14px; color:var(--muted); margin-right:10px; vertical-align:4px}
+.pkg .body{color:var(--text)}
+.pkg dl{margin:4px 0 0; display:grid; grid-template-columns:auto minmax(0,1fr); border-top:1px solid var(--hair)}
+.pkg dt,.pkg dd{padding:10px 0; border-bottom:1px solid var(--hair); font-size:16px}
+.pkg dt{color:var(--muted); padding-right:24px}
+.pkg dd{margin:0}
+.btn{justify-self:start; display:inline-flex; text-decoration:none; font-size:15px; font-weight:500; padding:13px 20px; border:1px solid var(--ink); background:var(--ink); color:var(--paper); transition:background-color .25s ease, color .25s ease}
+.btn:hover{background:transparent; color:var(--ink)}
+@media (max-width:820px){ .pkg{padding-right:0} .pkg + .pkg{border-left:0; padding-left:0; border-top:1px solid var(--ink); margin-top:24px} }
+h3.sub{font-size:clamp(26px,3.2vw,32px); margin-top:clamp(44px,6vw,64px); margin-bottom:8px}
+.hl{list-style:none; margin:0; padding:0; border-top:1px solid var(--ink)}
+.hl li{display:flex; flex-wrap:wrap; gap:4px 32px; align-items:baseline; padding-block:18px; border-bottom:1px solid var(--hair)}
+.hl h4{flex:1 1 240px; min-width:0; margin:0; font-family:var(--display); font-weight:300; font-size:22px}
+.hl h4 a{color:var(--ink); text-decoration:none; border-bottom:1px solid var(--clay)}
+.hl p{flex:1.6 1 320px; min-width:0; color:var(--muted); font-size:16px}
+.hl .fee{flex:0 0 auto; font-family:var(--display); font-size:19px; min-width:7em; text-align:right}
+@media (max-width:720px){ .hl .fee{text-align:left} }
+
+.pkg .player{aspect-ratio:2.39/1}
+.films .player{aspect-ratio:16/9}
+.about.flip{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}
+.about .words h2{font-size:clamp(32px,4.6vw,46px); line-height:1.1; margin-bottom:4px}
+@media (max-width:760px){.about.flip{grid-template-columns:minmax(0,1fr)}}
+/* full bleed on Squarespace: without these the block sits off-center on phones (Cody, Nov 8) */
+.page-section:has(.cg) .fluid-engine{row-gap:0 !important}
+.sqs-block:has(.cg){padding:0 !important}
+.fe-block:has(.cg){grid-area:1 / 1 / -1 / -1 !important}
+
+/* questions */
+.faq{border-top:1px solid var(--ink)}
+.faq details{border-bottom:1px solid var(--hair)}
+.faq summary{cursor:pointer; list-style:none; display:flex; justify-content:space-between; gap:20px; align-items:baseline; padding:18px 0; font-family:var(--display); font-size:22px; line-height:1.25}
+.faq summary::-webkit-details-marker{display:none}
+.faq summary::after{content:"+"; font-family:var(--body); font-size:22px; color:var(--clay); transition:transform .2s}
+.faq details[open] summary::after{transform:rotate(45deg)}
+.faq details p{padding:0 32px 20px 0; color:var(--text)}
+
+/* calendar */
+.cal{margin-top:8px; background:var(--paper-2); border:1px solid var(--hair); min-height:640px; position:relative}
+.cal iframe{display:block; width:100%; height:700px; border:0}
+.cal .fallback{position:absolute; inset:0; display:grid; place-items:center; text-align:center; padding:24px; color:var(--muted); font-size:16px; z-index:0}
+.cal iframe{position:relative; z-index:1; background:transparent}
+.reach{display:grid; gap:4px; margin-top:22px; color:var(--text)}
+.reach span{user-select:all}
+
+footer{padding-block:40px calc(36px + env(safe-area-inset-bottom,0px)); border-top:1px solid var(--hair); margin-top:clamp(48px,7vw,80px); font-size:15px; color:var(--muted)}
+footer .col{display:flex; justify-content:space-between; gap:10px; flex-wrap:wrap}
+/* build your weekend (Cody, Nov 12: "interactive toggling... a section below the pricing") */
+.build h3.grp{font-family:var(--display); font-weight:400; font-size:22px; margin:36px 0 4px}
+.build ul{list-style:none; margin:0; padding:0; border-top:1px solid var(--ink)}
+.build li{display:grid; grid-template-columns:minmax(0,1fr) auto; gap:4px 24px; align-items:baseline; padding-block:16px; border-bottom:1px solid var(--hair)}
+.build label{display:flex; gap:14px; align-items:baseline; cursor:pointer; font-family:var(--display); font-size:21px; line-height:1.25}
+.build input{position:absolute; opacity:0; width:1px; height:1px}
+.build .box{flex:none; width:20px; height:20px; border:1px solid var(--clay); display:grid; place-items:center; transform:translateY(3px); transition:background-color .2s ease}
+.build .box.round{border-radius:50%}
+.build .box::after{content:""; width:5px; height:10px; border-right:2px solid var(--paper); border-bottom:2px solid var(--paper); transform:translateY(-1px) rotate(45deg) scale(0); transition:transform .2s ease}
+.build .box.round::after{width:8px; height:8px; border:0; border-radius:50%; background:var(--paper); transform:scale(0)}
+.build input:checked + .box{background:var(--clay)}
+.build input:checked + .box::after{transform:translateY(-1px) rotate(45deg) scale(1)}
+.build input:checked + .box.round::after{transform:scale(1)}
+.build input:focus-visible + .box{outline:2px solid var(--clay); outline-offset:3px}
+.build .fixed{display:flex; gap:14px; align-items:baseline; font-family:var(--display); font-size:21px; line-height:1.25}
+.build .fixed::before{content:""; flex:none; width:20px; height:20px; transform:translateY(3px); background:linear-gradient(var(--clay),var(--clay)) center/10px 1px no-repeat}
+.build .cost{font-variant-numeric:lining-nums tabular-nums; text-align:right; white-space:nowrap}
+.build .cost small{font-size:15px; color:var(--muted); margin-right:4px}
+.build li p{grid-column:1 / -1; margin:0 0 0 34px; color:var(--muted); font-size:16px; max-width:58ch}
+.build li:has(input:not(:checked)) .cost{opacity:.45}
+.build .cost s{color:var(--muted); margin-right:4px}
+.build label a.t{color:var(--ink); text-decoration:none; border-bottom:1px solid var(--clay)}
+.build label a.t:hover{border-bottom-width:2px}
+.build ul.also{margin-top:14px}
+/* two columns, total in view while picking (Cody, Nov 12, thread 249e48dd) */
+.b-grid{display:grid; gap:8px}
+.b-picks{min-width:0}
+.b-picks > .grp:first-child{margin-top:8px}
+.sum p{margin:0}
+.sum .k{font-size:15px; color:var(--muted)}
+.sum .rec{font-family:var(--display); font-style:italic; font-size:19px; color:var(--clay); margin-bottom:4px}
+@media (max-width:899px){ .sum .rec{display:none} }
+.sum .num{font-family:var(--display); font-size:clamp(44px,5.4vw,64px); line-height:1; font-variant-numeric:lining-nums tabular-nums; letter-spacing:-.02em; margin-top:6px}
+.sum .what{margin-top:14px; color:var(--text); font-size:17px}
+.sum .notes{margin-top:12px; color:var(--muted); font-size:15px}
+.b-notes-m{display:none}
+@media (min-width:900px){
+  .b-grid{grid-template-columns:minmax(0,1.7fr) minmax(250px,1fr); gap:clamp(40px,5vw,72px); align-items:start}
+  .sum{position:sticky; top:28px; margin-top:44px; padding-top:18px; border-top:1px solid var(--ink)}
+}
+@media (max-width:899px){
+  .sum{position:sticky; bottom:0; z-index:2; order:2; background:var(--sec); border-top:1px solid var(--ink); padding-block:12px calc(12px + env(safe-area-inset-bottom,0px)); display:flex; align-items:baseline; justify-content:space-between; gap:12px}
+  .sum .num{font-size:34px; margin:0}
+  .sum .what, .sum .notes{display:none}
+  .b-notes-m{display:block; margin-top:18px; color:var(--muted); font-size:15px}
+}
+
+/* send the picks to Cody by email (Cody, Nov 12, thread 0035952d: "one of those action buttons that sends me an email") */
+.sum .send{margin-top:20px}
+.build input:disabled + .box{opacity:.6}
+.build li:has(input:disabled) label{cursor:default}
+@media (max-width:899px){ .sum .k{display:none} .sum .send{margin:0 0 0 auto; padding:10px 14px; font-size:14px; white-space:nowrap} }
+
+/* paper and white bands, scheme A (Cody, Nov 12, thread 40c3b513: "A, paper & white please") */
+section.part{--sec:var(--paper); background:var(--sec)}
+section.part:nth-of-type(even){--sec:var(--band)}
+section.part:nth-of-type(even), section.part:nth-of-type(even) + section.part{border-top-color:transparent}
+
+@media (prefers-reduced-motion:reduce){ *{transition:none !important} }
+</style>
+
+<div class="col top">
+  <span><b>Mac Wedding Films</b></span>
+  <span>A guide for {{a}} and {{b}}</span>
+</div>
+
+<header class="title col">
+  <h1>{{a}} <i>&amp;</i> {{b}}</h1>
+  <p>{{weekday}}, {{date}}, at {{venue}}</p>
+</header>
+
+<div class="col note">
+  <p>Hi, guys! {{hello}}</p>
+  <p>I threw this page together so you have everything in one place while we find some time to meet up. There are a couple of films to watch, a little about me and how we work, what it all costs, and the questions couples ask me most. There's no pressure here at all, and if anything's missing, would love to get it for you!</p>
+  <p class="sig">Cody</p>
+</div>
+
+<section class="part">
+  <div class="wide">
+    <h2>Two weddings to watch</h2>
+    <p class="intro">I picked these two for you.</p>
+    <div class="films">
+      <article class="film">
+        <div class="player">
+          <img src="{{f1.poster}}" alt="{{f1.and}}'s wedding film at {{f1.place}}"><iframe src="https://player.vimeo.com/video/{{f1.id}}?dnt=1&title=0&byline=0&portrait=0" title="{{f1.and}}'s wedding film" loading="lazy" allow="autoplay; fullscreen; picture-in-picture" allowfullscreen></iframe></div>
+        <h3>{{f1.names}}<br>at {{f1.place}}</h3>
+        <p>{{f1.why}}</p>
+      </article>
+      <article class="film">
+        <div class="player">
+          <img src="{{f2.poster}}" alt="{{f2.and}}'s wedding film at {{f2.place}}"><iframe src="https://player.vimeo.com/video/{{f2.id}}?dnt=1&title=0&byline=0&portrait=0" title="{{f2.and}}'s wedding film" loading="lazy" allow="autoplay; fullscreen; picture-in-picture" allowfullscreen></iframe></div>
+        <h3>{{f2.names}}<br>at {{f2.place}}</h3>
+        <p>{{f2.why}}</p>
+      </article>
+    </div>
+  </div>
+</section>
+
+<section class="part build" id="build">
+  <div class="wide">
+    <h2>Put your weekend together</h2>
+    <p class="intro">{{intro}}</p>
+    <div class="b-grid">
+      <div class="b-picks">
+        <h3 class="grp">Your film</h3>
+        <ul>
+          <li><label><input type="radio" name="b-film" value="highlight" data-name="the Wedding Highlight" data-cost="4850"{{c.highlight}}><span class="box round"></span><a class="t" href="https://www.macweddingfilms.com/pricing/p/highlight" target="_blank" rel="noopener">Wedding Highlight</a></label><span class="cost"><small>From</small>$4,850</span>
+            <p>Five to eight minutes, delivered four months after the wedding.</p></li>
+          <li><label><input type="radio" name="b-film" value="feature" data-name="the Full Length Feature Doc" data-cost="12500"{{c.feature}}><span class="box round"></span><a class="t" href="https://www.macweddingfilms.com/pricing/p/feature" target="_blank" rel="noopener">Full Length Feature Doc</a></label><span class="cost"><small>From</small>$12,500</span>
+            <p>Forty-five minutes or more, filmed in the season before your wedding and on the day, with a trailer eight weeks after.</p></li>
+        </ul>
+<!--if:rawAsked-->        <ul class="also">
+          <li><label><input type="checkbox" data-name="the raw footage" data-cost="1580" data-from checked><span class="box"></span><a class="t" href="https://www.macweddingfilms.com/addons/p/rawfootage" target="_blank" rel="noopener">The raw footage</a></label><span class="cost"><small>From</small>$1,580</span>
+            <p>You asked about the raw footage, so it sits right here with your film. It's the actual camera files from your day, log encoded and anamorphic, on a hard drive we include.</p></li>
+        </ul>
+<!--/if:rawAsked-->
+        <h3 class="grp">Which days</h3>
+        <ul>
+          <li><label><input type="radio" name="b-days" value="sat"{{c.day}}><span class="box round"></span>The wedding day at {{venue}}</label><span class="cost">With your film</span>
+            <p>{{weekday}}, {{monthDay}}, with no hourly limits.</p></li>
+          <li><label><input type="radio" name="b-days" value="both" data-name="{{extra.name}}" data-cost="875"{{c.extra}}><span class="box round"></span><a class="t" href="https://www.macweddingfilms.com/addons/p/coverage-kyjsm" target="_blank" rel="noopener">{{extra.label}} too</a></label><span class="cost"><s>$1,250</s> $875</span>
+            <p>{{extra.line}}</p></li>
+        </ul>
+
+        <h3 class="grp">Already in</h3>
+        <ul>
+<!--if:second-->          <li><span class="fixed">A second shooter</span><span class="cost">No extra cost</span></li>
+<!--/if:second-->          <li><span class="fixed">Drone coverage</span><span class="cost">Included</span>
+            <p>Wherever it's safe and legal to fly.</p></li>
+<!--if:dayTrip-->          <li><span class="fixed">Travel to {{travelTo}}</span><span class="cost">Included</span>
+            <p>{{Place}} is a day trip for us.</p></li>
+<!--/if:dayTrip--><!--if:paidTravel-->          <li><span class="fixed">Travel to {{travelTo}}</span><span class="cost">{{travelCost}}</span>
+            <p>Getting us to {{travelTo}} and back for the weekend.</p></li>
+<!--/if:paidTravel-->          </ul>
+
+        <h3 class="grp">Companion films</h3>
+        <ul>
+          <li><label><input type="checkbox" data-name="a ceremony film" data-cost="400" data-from data-events="one"{{c.ceremony}}><span class="box"></span><a class="t" href="https://www.macweddingfilms.com/addons/p/event-films" target="_blank" rel="noopener">Ceremony film</a></label><span class="cost"><small>From</small>$400</span>
+            <p>Your whole ceremony, multicam, with professional audio.</p></li>
+          <li><label><input type="checkbox" data-name="a toasts film" data-cost="400" data-from data-events="one"{{c.toasts}}><span class="box"></span><a class="t" href="https://www.macweddingfilms.com/addons/p/event-films" target="_blank" rel="noopener">Toasts film</a></label><span class="cost"><small>From</small>$400</span>
+            <p>Every toast in full, multicam, with professional audio.</p></li>
+          <li><label><input type="checkbox" data-name="the Complete Event Collection" data-cost="2050" data-events="all"{{c.complete}}><span class="box"></span><a class="t" href="https://www.macweddingfilms.com/addons/p/event-films" target="_blank" rel="noopener">Complete Event Collection</a></label><span class="cost">$2,050</span>
+            <p>Every event from your day cut together, usually first looks, the ceremony, toasts and dances, with all our cameras and audio synced, from our recorders and the DJ feed. It runs about 45 minutes for a short day and up to two and a half hours for a long one. It's the alternative to raw footage, made for preservation. <a href="https://vimeo.com/1237758412" target="_blank" rel="noopener">Watch Jeremy and Nga's</a>.</p></li>
+          <li><label><input type="checkbox" data-name="a trailer" data-cost="1000" data-incl="feature" data-incl-text="Included with Feature"{{c.trailer}}><span class="box"></span><a class="t" href="https://www.macweddingfilms.com/addons/p/sneak-peek" target="_blank" rel="noopener">Trailer</a></label><span class="cost">$1,000</span>
+            <p>A vertical sneak peek cut for social, delivered four weeks after the wedding.</p></li>
+          <li><label><input type="checkbox" data-name="a save the date" data-cost="1000"{{c.std}}><span class="box"></span><a class="t" href="https://www.macweddingfilms.com/addons/p/save-the-date-video" target="_blank" rel="noopener">Save the date</a></label><span class="cost">$1,000</span>
+            <p>A sixty second engagement film for your announcement and your wedding website.</p></li>
+<!--if:!rawAsked-->          <li><label><input type="checkbox" data-name="the raw footage" data-cost="1580" data-from{{c.raw}}><span class="box"></span><a class="t" href="https://www.macweddingfilms.com/addons/p/rawfootage" target="_blank" rel="noopener">The raw footage</a></label><span class="cost"><small>From</small>$1,580</span>
+            <p>The actual camera files from your day, log encoded and anamorphic, on a hard drive we include.</p></li>
+<!--/if:!rawAsked-->        </ul>
+        <p class="b-notes-m">Prices marked from are where each one starts, and we'll firm them up together on our call.</p>
+      </div>
+      <aside class="sum" aria-live="polite" data-couple="{{a}} &amp; {{b}}" data-when="on {{weekday}}, {{date}}, at {{venue}}" data-base="{{travelBase}}" data-always="{{always}}" data-last="{{last}}">
+        <p class="rec" id="b-rec">Our recommendation for you</p>
+        <p class="k" id="b-from">{{from}}</p>
+        <p class="num" id="b-total">{{total}}</p>
+        <p class="what" id="b-what">{{what}}</p>
+        <p class="notes">Prices marked from are where each one starts, and we'll firm them up together on our call.</p>
+        <a class="btn send" id="b-send" href="mailto:cody@macweddingfilms.com">Send Cody these picks</a>
+      </aside>
+    </div>
+  </div>
+</section>
+
+
+<section class="part">
+  <div class="wide">
+    <h2>Hi, I'm Cody</h2>
+    <div class="about">
+      <figure>
+        <img src="https://images.squarespace-cdn.com/content/v1/61b01db8b6e6e1706375d1e1/1737921534950-82SELCHZQX3Y4ZBN1JDV/credit%3A+Eric+Doolin+Photography?format=1000w" alt="Cody McDonald smiling in a golden field with a cinema camera in his hands">
+        <figcaption>Photo by Eric Doolin Photography.</figcaption>
+      </figure>
+      <div class="words">
+        <p>The first and most important thing I want to convey is that our films are genuine and personal. You won't find two films alike, because it's essential to me and everyone here that your wedding film holds meaning for you forever.</p>
+        <p>When I started playing with cameras in 2014, I had no idea it would lead to the life of a wedding filmmaker. I was an accountant in a past life, and a Christmas bonus and an impulse purchase at Best Buy changed the trajectory of my life and career forever. I'm still guided by an accounting-influenced methodology.</p>
+        <p class="motto">Control the controllable, and roll with the rest.</p>
+        <p>What this means is pretty meticulous coordination with your planner, photographer, and vendors, making sure we've scoped out first look locations and have all the audio connections with the DJ ahead of time.</p>
+        <p>Then, after all the planning and schedules, once we're with you on your wedding day, we're with you as it all happens, on schedule or not. Our best shots are candid, and the most personal moments in our films are the ones we never planned for.</p>
+        <ul class="facts">
+          <li><a href="https://pnw-wedding.com/issue-15/" target="_blank" rel="noopener">Voted Best Videographer in PNW Weddings' 2026 Excellence Awards</a></li>
+          <li>Almost 400 weddings filmed (!!!)</li>
+        </ul>
+      </div>
+    </div>
+  </div>
+</section>
+<section class="part">
+  <div class="wide">
+    <div class="about flip">
+      <div class="words">
+        <h2>Off the clock</h2>
+        <p>I spend my personal time diving hands-first into my garden, various contraptions, old cars, and cooking. My partner and I live in a 100-year-old home that I adore, and while it may be needy at times, it promises a life full of projects, which is perfect for my busy hands. I also take film photos on a happy, old Olympus OM1n, another one of my lovably cranky contraptions.</p>
+        <p>Wedding filmmaking will be the thing I do best in this life, second only to loving my partner and best friend, Brooke.</p>
+      </div>
+      <figure>
+        <img src="https://images.squarespace-cdn.com/content/v1/61b01db8b6e6e1706375d1e1/1061a8e2-ee47-42c7-818e-4ab285d0cac4/credit%3A+Dylanger+Guitierrez?format=1000w" alt="Cody in a wide brimmed hat shooting with a film camera" style="object-position:50% 22%">
+        <figcaption>Photo by 23rdhourphoto.</figcaption>
+      </figure>
+    </div>
+  </div>
+</section>
+
+<section class="part">
+  <div class="col">
+    <h2>How we film your day</h2>
+    <p class="intro">I love to film in what we call a documentary style. We're with you and your people all day and focus a lot on the unscheduled and unscripted stuff.</p>
+    <ul class="rows">
+      <li><h3>No hourly limits</h3><p>We're there for the whole thing! Why would we want to miss cool stuff over a couple hours?</p></li>
+<!--if:second-->      <li><h3>Second shooter</h3><p>A second shooter comes along at no extra cost, so we can be in two places at once with all your people around.</p></li>
+<!--/if:second-->      <li><h3>Drone coverage</h3><p>If it's safe and legal at {{place}}, we'll put the drone up{{flown}}, and the aerials are included. Again, why not!?</p></li>
+<!--if:dayTrip-->      <li><h3>Travel</h3><p>{{TravelTo}} is a day trip for us, so there's nothing extra to pay for travel.</p></li>
+<!--/if:dayTrip-->      </ul>
+  </div>
+</section>
+
+
+<section class="part">
+  <div class="col">
+    <h2>Questions couples ask</h2>
+    <p class="intro">If there's anything else you'd like to know, ask, because no question is ever too small.</p>
+    <div class="faq">
+      <details><summary>What's the difference between the Highlight and the Feature?</summary><p>The Wedding Highlight runs five to eight minutes and covers the whole day, cut down to the parts you'll want to watch again and again. The Full Length Feature Documentary starts months before the wedding and runs forty-five minutes or more. It's built in scenes like a real film, and it follows the people and the story behind the day.</p></details>
+      <details><summary>When will we get our film?</summary><p>Wedding Highlight couples get the finished film four months after the wedding. Feature Documentary couples get a 60 to 120 second trailer about eight weeks after the wedding and the finished documentary at eight months.</p></details>
+      <details><summary>How do we book you?</summary><p>Check that your date is open, pick a collection and any companion films, and we'll follow up with a straightforward contract. If you'd rather talk first, grab a time below.</p></details>
+      <details><summary>How many weddings do you take each year?</summary><p>We take a limited number each year, on purpose. That's how every couple gets real attention through planning, the day itself, and the edit. It also means we care whether we're the right fit for you, and we'll tell you either way.</p></details>
+      <details><summary>Can we get the raw footage?</summary><p>Yes, as an add-on. This one's for the professional editors and color nerds. You get the actual camera files, still unprocessed in the log and anamorphic formats we shoot in, on a hard drive we include. The footage is yours to keep and share for personal use.</p></details>
+      <details><summary>Do you film LGBTQ weddings?</summary><p>Yes, and happily. I keep a published Ally Pledge on our site because you should know where a vendor stands before you ever send a message.</p></details>
+    </div>
+  </div>
+</section>
+
+<section class="part">
+  <div class="col">
+    <h2>I'd love to talk!</h2>
+    <p class="intro">We meet with every couple before signing to make sure we're the right fit for your day. Pick any time that works for you two.</p>
+    <div class="cal">
+      <div class="fallback"><p>If the calendar doesn't load, <a href="https://calendly.com/macweddingfilms/intro" target="_blank" rel="noopener">open it here</a>.</p></div>
+      <iframe src="https://calendly.com/macweddingfilms/intro?hide_gdpr_banner=1&background_color=ffffff&primary_color=a55e46" title="Book a time with Cody" loading="lazy"></iframe>
+    </div>
+    <div class="reach">
+      <span>Cody McDonald, (503) 568-1199</span>
+      <span>cody@macweddingfilms.com</span>
+    </div>
+  </div>
+</section>
+
+<footer>
+  <div class="col">
+    <span>Mac Wedding Films, Portland, Oregon</span>
+    <a href="https://www.macweddingfilms.com/films" target="_blank" rel="noopener">More films</a>
+  </div>
+</footer>
+
+<script>
+(function () {
+  var b = document.getElementById('build');
+  if (!b) return;
+  var sum = b.querySelector('.sum');
+  var base = +(sum.dataset.base || 0);
+  var always = (sum.dataset.always || '').split('|').filter(Boolean);
+  var last = (sum.dataset.last || '').split('|').filter(Boolean);
+  var money = function (n) { return '$' + n.toLocaleString('en-US'); };
+  var list = function (a) { return a.length < 3 ? a.join(' and ') : a.slice(0, -1).join(', ') + ', and ' + a[a.length - 1]; };
+  function update() {
+    var total = base, names = [], from = false;
+    var film = (b.querySelector('input[name="b-film"]:checked') || {}).value;
+    b.querySelectorAll('input[data-incl]').forEach(function (i) {
+      var c = i.closest('li').querySelector('.cost'), on = i.dataset.incl === film;
+      if (!c.dataset.orig) c.dataset.orig = c.innerHTML;
+      if (on && !i.disabled) { i.dataset.was = i.checked ? '1' : ''; i.checked = true; i.disabled = true; c.textContent = i.dataset.inclText; }
+      else if (!on && i.disabled) { i.disabled = false; i.checked = !!i.dataset.was; c.innerHTML = c.dataset.orig; }
+    });
+    b.querySelectorAll('input:checked').forEach(function (i) {
+      if (!i.dataset.cost) return;
+      if (i.disabled) { names.push(i.dataset.name); return; }
+      total += +i.dataset.cost;
+      names.push(i.dataset.name);
+      if (i.dataset.from !== undefined || i.name === 'b-film') from = true;
+    });
+    names = names.slice(0, 1).concat(always, names.slice(1), last);
+    document.getElementById('b-what').textContent = 'This includes ' + list(names) + '.';
+    document.getElementById('b-total').textContent = money(total);
+    document.getElementById('b-from').textContent = from ? 'Starting at' : 'Total';
+    mail(total, from);
+  }
+  var send = document.getElementById('b-send');
+  var cap = function (t) { return t.charAt(0).toUpperCase() + t.slice(1); };
+  function mail(total, from) {
+    if (!send) return;
+    var lines = [];
+    b.querySelectorAll('li').forEach(function (li) {
+      var i = li.querySelector('input'), fx = li.querySelector('.fixed'), c = li.querySelector('.cost');
+      if (i && i.checked && i.disabled) {
+        lines.push('- ' + cap(i.dataset.name) + ', ' + i.dataset.inclText.replace(/^I/, 'i'));
+      } else if (i && i.checked && i.dataset.cost) {
+        lines.push('- ' + cap(i.dataset.name) + ', ' + (i.dataset.from !== undefined || i.name === 'b-film' ? 'from ' : '') + money(+i.dataset.cost));
+      } else if (fx && c) {
+        lines.push('- ' + fx.textContent.trim() + ', ' + c.textContent.trim().replace(/^[A-Z](?=[a-z])/, function (x) { return x.toLowerCase(); }));
+      }
+    });
+    var who = sum.dataset.couple || '', when = sum.dataset.when || '';
+    var body = 'Hi Cody!\n\nHere are the picks we\u2019re most interested in' + (when ? ' for our wedding ' + when : '') + '.\n\n' +
+      lines.join('\n') + '\n\n' + (from ? 'Starting at ' : 'Total ') + money(total) + '\n\n' + who;
+    send.href = 'mailto:cody@macweddingfilms.com?subject=' + encodeURIComponent((who ? who + ' | ' : '') + 'Our picks') + '&body=' + encodeURIComponent(body);
+  }
+  var start = Array.prototype.map.call(b.querySelectorAll('input'), function (i) { return i.checked; }).join();
+  var rec = document.getElementById('b-rec');
+  b.addEventListener('change', function () {
+    update();
+    if (rec) rec.hidden = Array.prototype.map.call(b.querySelectorAll('input'), function (i) { return i.checked; }).join() !== start;
+  });
+  update();
+})();
+</script>
+<script>
+/* the Complete Event Collection covers the ceremony and toasts films, so picking one side clears the other (Cody, Nov 18) */
+(function () {
+  var b = document.getElementById('build');
+  if (!b) return;
+  b.addEventListener('change', function (e) {
+    var t = e.target, kind = t.dataset && t.dataset.events;
+    if (!kind || !t.checked) return;
+    b.querySelectorAll('input[data-events="' + (kind === 'all' ? 'one' : 'all') + '"]').forEach(function (i) { i.checked = false; });
+  }, true);
+})();
+</script>

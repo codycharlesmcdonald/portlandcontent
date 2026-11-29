@@ -70,6 +70,11 @@ input:focus,textarea:focus,select:focus{outline:2px solid var(--accent); outline
 .steps li{margin-bottom:4px}
 .live{display:flex; gap:8px; align-items:center; flex-wrap:wrap; font-size:14px}
 .live code{font:inherit; user-select:all}
+.check{display:flex; gap:8px; align-items:baseline; font-size:15px; margin:0 0 12px; cursor:pointer}
+.check input{flex:none; width:16px; height:16px; margin:0; transform:translateY(2px)}
+fieldset{border:0; border-top:1px solid var(--rule); margin:14px 0 0; padding:12px 0 0; min-width:0}
+legend{font-size:14px; font-weight:600; padding:0 8px 0 0}
+body[data-couple="1"] details.gen{display:none}
 </style>
 </head>
 <body data-tab="edit">
@@ -114,7 +119,76 @@ input:focus,textarea:focus,select:focus{outline:2px solid var(--accent); outline
       <button class="btn sm" type="button" id="designColors">Use this design's colors</button>
     </details>
 
-    <details><summary>Brand</summary>
+    <!-- Couple guide (Cody, Nov 29, card 10555000831): the couple's profile. The preview is the guide itself, from couple-guide-base.html,
+         and couple-guide.js makes the macweddingfilms.com page from the same profile. -->
+    <details id="coupleBox" open hidden><summary>Couple guide</summary>
+      <p class="note">Their profile. The preview is the guide as it goes on macweddingfilms.com, and it updates as you type.</p>
+      <div class="row">
+        <label class="f"><span>First name</span><input type="text" data-k="couple.a" placeholder="Hannah"></label>
+        <label class="f"><span>And</span><input type="text" data-k="couple.b" placeholder="Miguel"></label>
+      </div>
+      <div class="row">
+        <label class="f"><span>Wedding date</span><input type="date" data-k="couple.date"></label>
+        <label class="f"><span>Town <em>for search results</em></span><input type="text" data-k="couple.town" placeholder="Hood River"></label>
+      </div>
+      <label class="f"><span>Venue <em>as it reads after "at"</em></span><input type="text" data-k="couple.venue" placeholder="Mt View Orchards"></label>
+      <label class="f"><span>The venue, said short <em>for the drone and travel lines</em></span><input type="text" data-k="couple.place" placeholder="the orchard"></label>
+      <label class="f"><span>After "Hi, guys!" <em>one real thing from their inquiry</em></span><textarea rows="2" data-k="couple.hello" placeholder="Congrats on your wedding at Mt View Orchards next June!"></textarea></label>
+      <label class="f"><span>Before the picks <em>what they asked, or leave it for "Here's everything in one place."</em></span><input type="text" data-k="couple.asked" placeholder="You asked what packages we offer, so here's everything in one place."></label>
+
+      <fieldset><legend>Two weddings to watch</legend>
+        <p class="note">Pick the same venue if we have one, and a couple whose story is like theirs. The still comes from Vimeo.</p>
+        <label class="f"><span>Film 1, Vimeo link</span><input type="url" data-k="couple.films.0.vimeo" placeholder="https://vimeo.com/1149549086"></label>
+        <div class="row">
+          <label class="f"><span>Their names</span><input type="text" data-k="couple.films.0.names" placeholder="Laura &amp; Sean"></label>
+          <label class="f"><span>At</span><input type="text" data-k="couple.films.0.place" placeholder="the Crag Rat Hut"></label>
+        </div>
+        <label class="f"><span>Why it's here</span><textarea rows="3" data-k="couple.films.0.why"></textarea></label>
+        <label class="f"><span>Still <em>filled from Vimeo; paste another link to use it</em></span><input type="url" data-k="couple.films.0.poster"></label>
+        <label class="f"><span>Film 2, Vimeo link</span><input type="url" data-k="couple.films.1.vimeo" placeholder="https://vimeo.com/1149543142"></label>
+        <div class="row">
+          <label class="f"><span>Their names</span><input type="text" data-k="couple.films.1.names" placeholder="Maura &amp; Shintaro"></label>
+          <label class="f"><span>At</span><input type="text" data-k="couple.films.1.place" placeholder="Cooper's Hall"></label>
+        </div>
+        <label class="f"><span>Why it's here</span><textarea rows="3" data-k="couple.films.1.why"></textarea></label>
+        <label class="f"><span>Still <em>filled from Vimeo; paste another link to use it</em></span><input type="url" data-k="couple.films.1.poster"></label>
+      </fieldset>
+
+      <fieldset><legend>What they asked for</legend>
+        <p class="note">The page opens on these picks as our recommendation. With nothing asked, it opens on the Highlight and the wedding day.</p>
+        <label class="f"><span>Their film</span><select data-k="couple.film"><option value="highlight">Wedding Highlight</option><option value="feature">Full Length Feature Doc</option></select></label>
+        <label class="check"><input type="checkbox" data-k="couple.rawAsked"> They asked about the raw footage <em>(it moves up beside the film)</em></label>
+        <label class="check"><input type="checkbox" data-k="couple.extra.on"> An extra day</label>
+        <div class="row">
+          <label class="f"><span>The extra day is</span><input type="text" data-k="couple.extra.label" placeholder="The welcome party on Friday"></label>
+          <label class="f"><span>At</span><input type="text" data-k="couple.extra.place" placeholder="The Admiral's House"></label>
+        </div>
+        <label class="check"><input type="checkbox" data-k="couple.picks.ceremony"> Ceremony film</label>
+        <label class="check"><input type="checkbox" data-k="couple.picks.toasts"> Toasts film</label>
+        <label class="check"><input type="checkbox" data-k="couple.picks.complete"> Complete Event Collection</label>
+        <label class="check"><input type="checkbox" data-k="couple.picks.trailer"> Trailer</label>
+        <label class="check"><input type="checkbox" data-k="couple.picks.std"> Save the date</label>
+        <label class="check"><input type="checkbox" data-k="couple.picks.raw"> The raw footage, as a companion film</label>
+      </fieldset>
+
+      <fieldset><legend>Getting there and the day</legend>
+        <label class="f"><span>Travel</span><select data-k="couple.travel.mode"><option value="none">Local, no travel line</option><option value="daytrip">A day trip, included</option><option value="paid">A travel figure</option></select></label>
+        <div class="row">
+          <label class="f"><span>Travel to</span><input type="text" data-k="couple.travel.to" placeholder="Mt View Orchards"></label>
+          <label class="f"><span>Travel figure</span><input type="number" min="0" step="10" data-k="couple.travel.cost" placeholder="1130"></label>
+        </div>
+        <label class="check"><input type="checkbox" data-k="couple.flown"> We've flown the drone there before</label>
+        <label class="check"><input type="checkbox" data-k="couple.second"> A second shooter comes along</label>
+      </fieldset>
+
+      <fieldset><legend>On macweddingfilms.com</legend>
+        <p class="note">It goes up at <b id="cgUrl">macweddingfilms.com/…</b>, switched on, out of the menu and hidden from search. Publish saves the profile, then Mac or web design puts it live from it.</p>
+        <p class="msg" id="cgMsg" aria-live="polite"></p>
+        <button class="btn sm" type="button" id="cgCopy">Copy the Squarespace block</button>
+      </fieldset>
+    </details>
+
+    <details class="gen"><summary>Brand</summary>
       <p class="note">The client's hex codes. The page checks them against the banned near-blacks.</p>
       <div class="row">
         <label class="f"><span>Background</span><span class="color"><input type="color" data-c="brand.bg"><input type="text" data-k="brand.bg" placeholder="#0B0B0B"></span></label>
@@ -129,40 +203,40 @@ input:focus,textarea:focus,select:focus{outline:2px solid var(--accent); outline
       <label class="f"><span>What the photo shows</span><input type="text" data-k="brand.imageAlt"></label>
     </details>
 
-    <details><summary>Title and opening</summary>
+    <details class="gen"><summary>Title and opening</summary>
       <label class="f"><span>Above the title</span><input type="text" data-k="title.kicker" placeholder="A plan for your 2027"></label>
       <label class="f"><span>Title <em>*stars* colour a word</em></span><input type="text" data-k="title.name" placeholder="Hardstyle *Strength*"></label>
       <label class="f"><span>Headline <em>*stars* colour a word</em></span><input type="text" data-k="lede.headline"></label>
       <label class="f"><span>Opening <em>a blank line starts a new paragraph</em></span><textarea rows="6" data-k="lede.text"></textarea></label>
     </details>
 
-    <details><summary>Ideas <small id="n-ideas"></small></summary>
+    <details class="gen"><summary>Ideas <small id="n-ideas"></small></summary>
       <label class="f"><span>Heading</span><input type="text" data-k="ideasLabel" placeholder="Ideas for the year"></label>
       <div class="list" data-list="ideas"></div>
       <button class="btn sm" type="button" data-add="ideas">Add an idea</button>
     </details>
 
-    <details><summary>Copy sections <small id="n-sections"></small></summary>
+    <details class="gen"><summary>Copy sections <small id="n-sections"></small></summary>
       <p class="note">Free sections that sit after the ideas. Add or take out as many as you like.</p>
       <div class="list" data-list="sections"></div>
       <button class="btn sm" type="button" data-add="sections">Add a section</button>
     </details>
 
-    <details><summary>Packages <small id="n-packs"></small></summary>
+    <details class="gen"><summary>Packages <small id="n-packs"></small></summary>
       <p class="note">Side by side, with their rows lined up. The client picks one and it goes into the total.</p>
       <label class="f"><span>Heading over them</span><input type="text" data-k="packages.label" placeholder="Pick a collection"></label>
       <div class="list" data-list="packages.items"></div>
       <button class="btn sm" type="button" data-add="packages.items">Add a package</button>
     </details>
 
-    <details><summary>Priced picks <small id="n-picks"></small></summary>
+    <details class="gen"><summary>Priced picks <small id="n-picks"></small></summary>
       <label class="f"><span>Section heading</span><input type="text" data-k="picks.label" placeholder="Build your year"></label>
       <label class="f"><span>Heading over the add-ons, when there are packages</span><input type="text" data-k="picks.addLabel" placeholder="Add to the year"></label>
       <div class="list" data-list="picks.items"></div>
       <button class="btn sm" type="button" data-add="picks.items">Add a pick</button>
     </details>
 
-    <details><summary>Total and payment</summary>
+    <details class="gen"><summary>Total and payment</summary>
       <label class="f"><span>Plan name</span><input type="text" data-k="pay.label" placeholder="12-month retainer"></label>
       <label class="f"><span>Line under the total <em>{total} and {month} fill in</em></span><textarea rows="2" data-k="pay.note"></textarea></label>
       <div class="row">
@@ -179,7 +253,7 @@ input:focus,textarea:focus,select:focus{outline:2px solid var(--accent); outline
       </div>
     </details>
 
-    <details><summary>Calendar <small id="n-cal"></small></summary>
+    <details class="gen"><summary>Calendar <small id="n-cal"></small></summary>
       <label class="f"><span>Show it as</span><select data-k="calendar.mode"><option value="none">No calendar</option><option value="year">A year, twelve months</option><option value="dates">Dated steps</option></select></label>
       <label class="f"><span>Heading</span><input type="text" data-k="calendar.label" placeholder="How the year runs"></label>
       <label class="f"><span>Note under it</span><input type="text" data-k="calendar.note"></label>
@@ -187,25 +261,25 @@ input:focus,textarea:focus,select:focus{outline:2px solid var(--accent); outline
       <button class="btn sm" type="button" data-add="calendar.items">Add to the calendar</button>
     </details>
 
-    <details><summary>Films <small id="n-films"></small></summary>
+    <details class="gen"><summary>Films <small id="n-films"></small></summary>
       <label class="f"><span>Heading</span><input type="text" data-k="filmsLabel" placeholder="Films we made"></label>
       <p class="note">Paste a Vimeo link. The still comes from Vimeo unless you add one, and the film previews on hover.</p>
       <div class="list" data-list="films"></div>
       <button class="btn sm" type="button" data-add="films">Add a film</button>
     </details>
 
-    <details><summary>Questions <small id="n-qs"></small></summary>
+    <details class="gen"><summary>Questions <small id="n-qs"></small></summary>
       <p class="note">Each one gets an answer box in the send form, and the answers come to you with the picks.</p>
       <div class="list" data-list="questions"></div>
       <button class="btn sm" type="button" data-add="questions">Add a question</button>
     </details>
 
-    <details><summary>Delivery and access</summary>
+    <details class="gen"><summary>Delivery and access</summary>
       <label class="f"><span>The line</span><textarea rows="3" data-k="delivery"></textarea></label>
       <div class="live"><button class="btn sm" type="button" data-deliv="films">Films only</button><button class="btn sm" type="button" data-deliv="photos">Films and photos</button><button class="btn sm" type="button" data-deliv="">Leave it out</button></div>
     </details>
 
-    <details><summary>The close</summary>
+    <details class="gen"><summary>The close</summary>
       <label class="f"><span>Heading</span><input type="text" data-k="close.heading" placeholder="Let’s grab a coffee and talk through the year"></label>
       <label class="f"><span>Text</span><textarea rows="2" data-k="close.text"></textarea></label>
       <label class="f"><span>Calendly link <em>the calendar shows inline</em></span><input type="url" data-k="close.calendly"></label>
@@ -249,6 +323,7 @@ input:focus,textarea:focus,select:focus{outline:2px solid var(--accent); outline
 <nav class="tabs" aria-label="View"><button type="button" data-tab="edit" aria-pressed="true">Edit</button><button type="button" data-tab="preview" aria-pressed="false">Preview</button></nav>
 
 <script src="/proposal.js"></script>
+<script src="/couple-guide.js"></script>
 <script>
 (function(){
   'use strict';
@@ -310,8 +385,27 @@ input:focus,textarea:focus,select:focus{outline:2px solid var(--accent); outline
       filmsLabel: 'Films we made', films: [], questions: [],
       delivery: DELIV.films,
       close: { heading: 'Let’s grab a coffee and talk through the year', text: '', calendly: 'https://calendly.com/portlandcontent/call', phone: '(503) 568-1199', email: 'cody@macfilmproductions.com' },
-      send: { button: 'Send me your picks' }
+      send: { button: 'Send me your picks' },
+      couple: CoupleGuide.blank()
     };
+  }
+  /* the Couple guide design draws the real guide from the couple's profile (couple-guide.js), not the proposal layout */
+  function isCouple(){ return data && data.design === 'couple'; }
+  var cgBase = null, cgWait = CoupleGuide.load(location.origin + '/couple-guide-base.html').then(function (t) { cgBase = t; }, function () { cgBase = ''; });
+  function guide(){ return cgBase ? CoupleGuide.fill(cgBase, data.couple) : '<p style="font:16px sans-serif;padding:24px">Loading the guide…</p>'; }
+  function guidePage(out){
+    return '<!doctype html>\n<html lang="en">\n<head>\n<meta charset="utf-8">\n<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">\n<meta name="generator" content="Portland Content proposal builder">\n' +
+      guide() + '\n<script type="application/json" id="proposal-data">\n' + JSON.stringify(out, null, 1).replace(/</g, '\\u003c') + '\n<\/script>\n</html>\n';
+  }
+  function cgState(){
+    var on = isCouple();
+    document.body.setAttribute('data-couple', on ? '1' : '0');
+    $('coupleBox').hidden = !on;
+    if (!on) return;
+    var m = CoupleGuide.meta(data.couple), miss = CoupleGuide.check(data.couple);
+    $('cgUrl').textContent = 'macweddingfilms.com/' + (data.couple.a && data.couple.b ? m.urlId : '…');
+    $('cgMsg').className = 'msg' + (miss.length ? ' warn' : ' ok');
+    $('cgMsg').textContent = miss.length ? 'Still needs ' + miss.join(', ') + '.' : 'Ready to go live.';
   }
 
   /* what the page draws from: the form's fields turned into proposal.js data */
@@ -403,7 +497,7 @@ input:focus,textarea:focus,select:focus{outline:2px solid var(--accent); outline
     $('mtm').hidden = !data.pay.monthly;
     $('slugShow').textContent = data.slug || '…';
     $('verSlug').textContent = data.slug || 'this page'; $('versions').innerHTML = ''; $('verMsg').textContent = '';
-    colors(); brandNote(); designNote();
+    colors(); brandNote(); designNote(); cgState();
   }
 
   function colors(){
@@ -425,7 +519,8 @@ input:focus,textarea:focus,select:focus{outline:2px solid var(--accent); outline
     timer = setTimeout(function () {
       var f = $('frame');
       try { frameY = f.contentWindow ? f.contentWindow.scrollY : 0; } catch (e) {}
-      var html = PCProposal.shell(page(data)).replace('<head>', '<head><base href="' + location.origin + '/">');
+      if (isCouple() && cgBase === null) { cgWait.then(preview); return; }
+      var html = isCouple() ? guidePage(published()) : PCProposal.shell(page(data)).replace('<head>', '<head><base href="' + location.origin + '/">');
       f.onload = function () { try { f.contentWindow.scrollTo(0, frameY); } catch (e) {} };
       f.srcdoc = html;
     }, 350);
@@ -446,6 +541,7 @@ input:focus,textarea:focus,select:focus{outline:2px solid var(--accent); outline
     id = k; data = d || (store(DRAFTS) || {})[k] || blank();
     var b = blank();
     Object.keys(b).forEach(function (x) { if (data[x] == null) data[x] = b[x]; else if (typeof b[x] === 'object' && !Array.isArray(b[x])) Object.keys(b[x]).forEach(function (y) { if (data[x][y] == null) data[x][y] = b[x][y]; }); });
+    data.couple = CoupleGuide.norm(data.couple);
     fill(); save(); preview();
     $('liveLink').hidden = true; $('pubMsg').textContent = '';
   }
@@ -464,7 +560,18 @@ input:focus,textarea:focus,select:focus{outline:2px solid var(--accent); outline
       if (k.indexOf('brand.') === 0) { var c = document.querySelector('[data-c="' + k + '"]'); if (c && /^#[0-9a-f]{6}$/i.test(v)) c.value = v; colors(); }
       if (k === 'pay.monthly') $('mtm').hidden = !v;
       if (k === 'studio') { applyBrand(v); fill(); }
-      if (k === 'design') { var dz = DES[v]; if (dz) { data.brand.fonts = dz.fonts; fill(); } }
+      if (k === 'design') { var dz = DES[v]; if (dz) { data.brand.fonts = dz.fonts; if (v === 'couple' && data.studio !== 'Mac Wedding Films') { data.studio = 'Mac Wedding Films'; applyBrand(data.studio); } fill(); } }
+      if (k.indexOf('couple.') === 0) {
+        var c = data.couple;
+        /* the names make the client name and both web addresses (a-and-b), unless the address was typed */
+        if ((k === 'couple.a' || k === 'couple.b') && c.a && c.b) {
+          data.client.name = c.a + ' & ' + c.b; document.querySelector('[data-k="client.name"]').value = data.client.name;
+          if (!data.slugTouched) { data.slug = CoupleGuide.meta(c).urlId; $('slug').value = data.slug; }
+        }
+        var fm = k.match(/^couple\.films\.(\d)\.vimeo$/);
+        if (fm) { var f = c.films[+fm[1]], pin = document.querySelector('[data-k="couple.films.' + fm[1] + '.poster"]'); f.poster = ''; pin.value = ''; CoupleGuide.poster(v).then(function (u) { if (u && f.vimeo === v) { f.poster = u; pin.value = u; changed(); } }); }
+        cgState();
+      }
       if (k === 'calendar.mode') drawList('calendar.items');
       $('slugShow').textContent = data.slug || '…';
       return changed();
@@ -607,6 +714,18 @@ input:focus,textarea:focus,select:focus{outline:2px solid var(--accent); outline
       d.delivery = 'Your films go in a private Vimeo showcase made for you, with downloads on for every one. It stays up with no end date.';
       d.close = { heading: 'I’d love to talk!', text: 'We meet with every couple before signing to make sure we’re the right fit for your day. Pick any time that works for you two.', calendly: 'https://calendly.com/macweddingfilms/intro', phone: '(503) 568-1199', email: 'cody@macweddingfilms.com' };
       d.send = { button: 'Send Cody these picks' };
+      d.couple = CoupleGuide.norm({
+        a: 'Client', b: 'Partner', date: '2027-08-14', venue: 'the Venue', place: 'the Venue', town: 'Portland',
+        hello: 'Congrats on the engagement, and on landing a summer Saturday at the Venue!', asked: 'You asked about a lot of options, so here they all are in one place.',
+        films: [
+          { vimeo: 'https://vimeo.com/1149549086', names: 'Laura & Sean', place: 'the Crag Rat Hut', why: 'Pick a wedding at the same venue when we have one, and say why it’s here in one plain paragraph.', poster: 'https://i.vimeocdn.com/video/2100216763-90f2391cb2b957d35d670a120e81b220e43f40854094850d877738560cff2612-d_1280?region=us' },
+          { vimeo: 'https://vimeo.com/1149543142', names: 'Maura & Shintaro', place: 'Cooper’s Hall', why: 'Then a couple whose story is like theirs, again with one plain paragraph on why.', poster: 'https://i.ytimg.com/vi/f4GLzZCrtQQ/maxresdefault.jpg' }
+        ],
+        film: 'highlight', rawAsked: true, second: true, flown: true,
+        extra: { on: true, label: 'The welcome party on Friday', place: 'the Venue’s garden' },
+        travel: { mode: 'daytrip', to: 'the Venue' },
+        picks: { ceremony: true, toasts: true }
+      });
       return d;
     }
   };
@@ -694,7 +813,13 @@ input:focus,textarea:focus,select:focus{outline:2px solid var(--accent); outline
   function unb64(s){ var bin = atob(String(s).replace(/\s/g, '')), u = new Uint8Array(bin.length); for (var i = 0; i < bin.length; i++) u[i] = bin.charCodeAt(i); return new TextDecoder().decode(u); }
   /* the page data as published: what the page draws, plus the form so "Open it here" can bring it back */
   function published(){ var out = page(data); out.form = data; out.builderId = id; out.published = new Date().toISOString(); return out; }
-  window.PCBuilder = { html: function () { return PCProposal.shell(published()); } };
+  window.PCBuilder = { html: function () { var o = published(); return isCouple() ? guidePage(o) : PCProposal.shell(o); }, data: function () { return data; }, squarespace: function () { return CoupleGuide.squarespace(guide()); } };
+  /* the block for a hand paste; Mac and web design put it live with CoupleGuide.live from the editor (COUPLE-GUIDE-FORMAT.md) */
+  $('cgCopy').addEventListener('click', function () {
+    var m = $('cgMsg'), b = this, t;
+    try { t = CoupleGuide.squarespace(guide()); } catch (e) { m.className = 'msg bad'; m.textContent = 'Couldn’t make the block: ' + e.message; return; }
+    navigator.clipboard.writeText(t).then(function () { b.textContent = 'Copied'; setTimeout(function () { b.textContent = 'Copy the Squarespace block'; }, 2000); }, function () { m.className = 'msg bad'; m.textContent = 'The browser wouldn’t copy it. Try again from a click.'; });
+  });
   /* proposals.json lists what the builder published, for the Open picker; a failed update leaves the page live and is fixed by the next publish */
   function index(s, H, t){
     var api = 'https://api.github.com/repos/' + OWNER + '/' + t.repo + '/contents/proposals.json';
@@ -717,7 +842,7 @@ input:focus,textarea:focus,select:focus{outline:2px solid var(--accent); outline
     if (!key) { m.className = 'msg warn'; m.textContent = 'Connect this device first, below.'; return; }
     busy = true; m.className = 'msg'; m.textContent = 'Publishing…';
     var t = T(), repoApi = 'https://api.github.com/repos/' + OWNER + '/' + t.repo, api = repoApi + '/contents/' + s + '.html', H = { Authorization: 'Bearer ' + key, Accept: 'application/vnd.github+json' };
-    var out = published(), html = PCProposal.shell(out);
+    var out = published(), html = isCouple() ? guidePage(out) : PCProposal.shell(out);
     /* the one key covers every brand's repo; one that can't reach this brand's repo yet gets a plain line, not a failed publish */
     fetch(repoApi, { headers: H, cache: 'no-store' }).then(function (r) {
       if (r.status === 401) throw new Error('401');
