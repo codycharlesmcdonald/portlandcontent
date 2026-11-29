@@ -535,8 +535,12 @@ body[data-couple="1"] details.gen{display:none}
 
   function menu(){
     var all = store(DRAFTS) || {}, ids = Object.keys(all).sort(function (a, b) { return String(all[b].saved).localeCompare(String(all[a].saved)); });
-    $('open').innerHTML = ids.map(function (k) { var d = all[k]; return '<option value="' + esc(k) + '"' + (k === id ? ' selected' : '') + '>' + esc(d.client && d.client.name || 'Untitled') + (d.slug ? ' (' + esc(d.slug) + ')' : '') + '</option>'; }).join('');
+    var mine = ids.map(function (k) { var d = all[k]; return '<option value="' + esc(k) + '"' + (k === id ? ' selected' : '') + '>' + esc(d.client && d.client.name || 'Untitled') + (d.slug ? ' (' + esc(d.slug) + ')' : '') + '</option>'; }).join('');
+    /* Cody, Nov 29 (card 10555000831), had a hard time calling a guide up: the published ones sit in this same menu too */
+    var pub = PUB.filter(function (p) { return !ids.some(function (k) { return all[k].slug === p.slug && all[k].studio === p.brand; }); });
+    $('open').innerHTML = '<optgroup label="On this device">' + mine + '</optgroup>' + (pub.length ? '<optgroup label="Published">' + pub.map(function (p) { return '<option value="' + esc('pub|' + p.brand + '|' + p.slug) + '">' + esc(p.client || p.slug) + ' (' + esc(p.brand) + ')</option>'; }).join('') + '</optgroup>' : '');
   }
+  var PUB = [];
   function open(k, d){
     id = k; data = d || (store(DRAFTS) || {})[k] || blank();
     var b = blank();
@@ -597,7 +601,7 @@ body[data-couple="1"] details.gen{display:none}
     if (dv !== null) { data.delivery = dv ? DELIV[dv] : ''; document.querySelector('[data-k="delivery"]').value = data.delivery; changed(); }
   });
 
-  $('open').addEventListener('change', function () { open(this.value); });
+  $('open').addEventListener('change', function () { var v = this.value.split('|'); if (v[0] === 'pub') { $('startBox').open = true; openSlug(v[2], v[1]); } else open(this.value); });
   $('new').addEventListener('click', function () { open('d' + Date.now()); });
   $('dup').addEventListener('click', function () { var d = JSON.parse(JSON.stringify(data)); d.slug = ''; d.slugTouched = false; d.client.name = (d.client.name || '') + ' copy'; open('d' + Date.now(), d); $('delMsg').textContent = 'Copied. Change the client and web address before publishing.'; });
   $('del').addEventListener('click', function () {
@@ -741,6 +745,7 @@ body[data-couple="1"] details.gen{display:none}
         .then(function (l) { return (l || []).map(function (p) { p.brand = n; return p; }); });
     })).then(function (ls) {
       var list = [].concat.apply([], ls).sort(function (a, b) { return String(b.published).localeCompare(String(a.published)); });
+      PUB = list; menu();
       $('pages').innerHTML = '<option value="">' + (list.length ? 'Pick one' : 'None yet. Published pages show here.') + '</option>' + list.map(function (p) { return '<option value="' + esc(p.brand + '|' + p.slug) + '">' + esc(p.client || p.slug) + ' (' + esc(p.brand) + ')</option>'; }).join('');
     });
   }
@@ -748,7 +753,13 @@ body[data-couple="1"] details.gen{display:none}
   function openSlug(s, brand){
     var m = $('loadMsg'); if (!s) return; var t = T(brand);
     m.className = 'msg'; m.textContent = 'Opening…';
-    fetch(RAW(t.repo) + 'main/' + s + '.html?x=' + Date.now(), { cache: 'no-store' }).then(function (r) { if (!r.ok) throw new Error('none'); return r.text(); }).then(function (t) {
+    /* no brand given: look on this brand's site first, then the others */
+    var order = brand ? [brand] : [data.studio].concat(Object.keys(TARGETS).filter(function (n) { return n !== data.studio; }));
+    var get1 = function (i) {
+      if (i >= order.length) return Promise.reject(new Error('none'));
+      return fetch(RAW(TARGETS[order[i]].repo) + 'main/' + s + '.html?x=' + Date.now(), { cache: 'no-store' }).then(function (r) { if (!r.ok) return get1(i + 1); t = TARGETS[order[i]]; return r.text(); }, function () { return get1(i + 1); });
+    };
+    get1(0).then(function (t) {
       var d = fromHtml(t);
       if (!d) { m.className = 'msg bad'; m.textContent = 'That page was built by hand, so it can’t open here.'; return; }
       open(d.builderId || ('d' + Date.now()), d.form); m.className = 'msg ok'; m.textContent = 'Opened ' + s + '. Changes go live when you publish.';
