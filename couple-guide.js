@@ -194,13 +194,17 @@
       .then(function (k) { model = k; return page(MODEL); })
       .then(function (mp) { modelPage = mp; out.modelBefore = sorted(mp); return j('/api/commondata/GetCollections', { headers: H }).catch(function () { return null; }); })
       .then(function (list) {
-        var all = list && (list.collections || list);
-        var hit = Array.isArray(all) ? all.filter(function (c) { return c.urlId === M.urlId; })[0] : null;
+        /* GetCollections answers { collections: { id: {...} } }; with no list, stop rather than risk a second page at the address */
+        var all = list && list.collections;
+        if (!all || typeof all !== 'object') throw new Error('couldn’t read the page list, so nothing was made');
+        var hit = Object.keys(all).map(function (k) { return all[k]; }).filter(function (c) { return c && c.urlId === M.urlId; })[0];
         if (hit) { id = hit.id; out.made = false; return null; }
         if (opts.dry) { out.made = 'would make'; return null; }
         var cd = {}; KEEP.forEach(function (x) { if (x in model) cd[x] = model[x]; });
         Object.assign(cd, { title: M.title, navigationTitle: M.navigationTitle, urlId: M.urlId, password: '', seoData: Object.assign({}, model.seoData || {}, { seoTitle: M.seoTitle, seoDescription: M.seoDescription, seoHidden: true }) });
-        return j('/api/commondata/SaveCollectionSettings', { method: 'POST', headers: HJ, body: JSON.stringify({ collectionData: cd, memberAreaData: {} }) }).then(function (r) { id = r.id || (r.collection && r.collection.id) || r.collectionId; out.made = true; if (!id) throw new Error('made the page but got no id back: ' + JSON.stringify(r).slice(0, 200)); });
+        return j('/api/commondata/SaveCollectionSettings', { method: 'POST', headers: HJ, body: JSON.stringify({ collectionData: cd, memberAreaData: {} }) })
+          .then(function () { return j('/api/commondata/GetCollections', { headers: H }); })
+          .then(function (l2) { var c2 = l2.collections || {}; id = (Object.keys(c2).map(function (k) { return c2[k]; }).filter(function (c) { return c && c.urlId === M.urlId; })[0] || {}).id; out.made = true; if (!id) throw new Error('made the page but can’t find it at ' + M.urlId); });
       })
       .then(function () {
         if (opts.dry) return { dry: true };
