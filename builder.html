@@ -348,7 +348,7 @@ body[data-couple="1"] details.gen{display:none}
   /* where each brand publishes: one repo each, since GitHub Pages gives a repo one domain. ready: the brand's DNS record is in and the page links work. */
   var TARGETS = {
     'Portland Content': { repo: 'portlandcontent', site: 'https://portlandcontent.com/', ready: true },
-    'Mac Films': { repo: 'proposals-macfilms', site: 'https://proposals.macfilmproductions.com/', ready: false },
+    'Mac Films': { repo: 'proposals-macfilms', site: 'https://proposals.macfilmproductions.com/', ready: true }, /* DNS and HTTPS live Nov 29 */
     'Mac Wedding Films': { repo: 'proposals-macweddingfilms', site: 'https://proposals.macweddingfilms.com/', ready: false }
   };
   function T(name){ return TARGETS[name || data.studio] || TARGETS['Portland Content']; }
