@@ -146,6 +146,10 @@
         '<p class="calnote" id="caladd" aria-live="polite"></p>' + (cal.note ? '<p class="calnote">' + esc(cal.note) + '</p>' : '') + '</section>');
     }
     if (duo) h.push('</div>');
+    /* a band of small moving tiles (Reel; Frameset's loops, which top out near 400 px wide, so they stay tile sized;
+       Cody, Nov 30: "use the loops") */
+    var loops = String(b.loops || '').split(/\n+/).map(function (x) { return x.trim(); }).filter(Boolean);
+    if (loops.length) h.push('<div class="loops" aria-hidden="true">' + loops.map(function (src) { return '<img src="' + esc(src) + '" alt="">'; }).join('') + '</div>');
     if (cal.mode === 'dates' && calItems.length) {
       h.push('<section class="sec" id="year"><p class="label">' + esc(cal.label || 'The calendar') + '</p><ol class="line" id="line"></ol>' + (cal.note ? '<p class="calnote">' + esc(cal.note) + '</p>' : '') + '</section>');
     }
@@ -350,7 +354,7 @@
     if (el.classList.contains('d-reel')) {
       /* strip stills can be Frameset links (Cody, Nov 30: "you don't need to download if you can copy the page urls of the image");
          one that won't load (the claude.ai artifact blocks outside images) drops out instead of showing a broken frame */
-      [].forEach.call(el.querySelectorAll('.reel img'), function (im) {
+      [].forEach.call(el.querySelectorAll('.reel img, .loops img'), function (im) {
         var gone = function () { im.remove(); };
         if (im.complete && !im.naturalWidth) gone(); else im.addEventListener('error', gone);
       });

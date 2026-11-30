@@ -320,7 +320,7 @@ img{max-width:100%}
 /* Reel: a pitch deck in motion (Cody's artifact comment on Jumbo's 2027, Nov 30, after the Pitch Studio templates).
    The title sits beside a tall film still, a strip of stills drifts across, each idea carries a still, sections rise in,
    and the total counts. Hidden pieces in other designs: the hero loop, the still strip and idea stills. */
-.pcp .art .loop, .pcp .reel, .pcp .ideas .ii{display:none}
+.pcp .art .loop, .pcp .reel, .pcp .ideas .ii, .pcp .loops{display:none}
 .pcp.d-reel{display:grid; grid-template-columns:minmax(0,1fr); position:relative}
 .pcp.d-reel > *{grid-column:1 / -1; min-width:0}
 .pcp.d-reel .title{padding-block:clamp(28px,6vw,64px) clamp(20px,3vw,36px)}
@@ -384,6 +384,10 @@ img{max-width:100%}
 .pcp.d-reel .lede{--bg:var(--hi); --ink:var(--base); --accent:var(--base); --mute:color-mix(in srgb, var(--base) 80%, var(--hi)); --rule:color-mix(in srgb, var(--base) 22%, var(--hi)); padding-block:clamp(72px,11vw,150px); margin-top:0}
 .pcp.d-reel .lede h2{font-size:clamp(44px,6.4vw,96px); text-transform:uppercase; line-height:.9}
 .pcp.d-reel .reel{margin-block:0}
+.pcp.d-reel .loops{display:grid; grid-template-columns:repeat(auto-fill, minmax(min(100%, 150px), 1fr)); gap:8px; max-width:1060px; margin-inline:auto; padding-block:clamp(40px,6vw,80px)}
+.pcp.d-reel .loops img{display:block; width:100%; max-width:420px; aspect-ratio:16/9; object-fit:cover}
+@media (min-width:700px){ .pcp.d-reel .loops{grid-template-columns:repeat(3, minmax(0,1fr))} }
+@media (prefers-reduced-motion: reduce){ .pcp.d-reel .loops{display:none} }
 .pcp.d-reel .rest > .sec:not([id]):not(#build ~ .sec){--bg:var(--paper); --ink:var(--base); --accent:var(--base); --accent-2:var(--base); --bg-2:color-mix(in srgb, var(--base) 7%, var(--paper)); --mute:color-mix(in srgb, var(--base) 78%, var(--paper)); --rule:color-mix(in srgb, var(--base) 18%, var(--paper))}
 .pcp.d-reel #films, .pcp.d-reel #build ~ .sec{--bg:var(--hi2); --ink:var(--base); --accent:var(--base); --accent-2:var(--base); --bg-2:color-mix(in srgb, var(--base) 10%, var(--hi2)); --mute:color-mix(in srgb, var(--base) 82%, var(--hi2)); --rule:color-mix(in srgb, var(--base) 25%, var(--hi2))}
 .pcp.d-reel .rest > .duo, .pcp.d-reel .rest > #ideas{position:relative; isolation:isolate}
