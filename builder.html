@@ -880,6 +880,13 @@ body[data-couple="1"] details.gen{display:none}
       return fetch(api, { method: 'PUT', headers: H, body: JSON.stringify(body) });
     }).then(function () { pagesList(); }, function () {});
   }
+  /* every film slot needs its Vimeo link before it publishes, so no still sits where a player belongs (Cody, Nov 30, Lead Gen card
+     10558307458: Jumbo's went live with two). Couple guides check their own films. deploy-pc-site.sh makes the same check. */
+  function filmGap(){
+    if (isCouple()) return '';
+    var miss = (data.films || []).map(function (f, i) { return f && (f.title || f.thumb || f.vimeo) && !String(f.vimeo || '').trim() ? 'film ' + (i + 1) + ', “' + (f.title || 'untitled') + '”' : ''; }).filter(Boolean);
+    return miss.length ? 'Add the Vimeo link to ' + miss.join(' and ') + ' under Films, or take ' + (miss.length > 1 ? 'them' : 'it') + ' out.' : '';
+  }
   var busy = false;
   function publish(){
     var m = $('pubMsg'), key = store(KEY), s = data.slug;
@@ -888,6 +895,7 @@ body[data-couple="1"] details.gen{display:none}
     if (!data.client.name) { m.className = 'msg bad'; m.textContent = 'Add the client name first.'; return; }
     if (!/^[a-z0-9][a-z0-9-]{1,59}$/.test(s || '') || RESERVED.indexOf(s) > -1) { m.className = 'msg bad'; m.textContent = 'Pick another web address. It needs letters, numbers and dashes, and it can’t be one of the site’s own pages.'; return; }
     var dg = delivGap(); if (dg) { m.className = 'msg bad'; m.textContent = dg + ' It’s under Delivery and access.'; $('delivBox').open = true; return; }
+    var fg = filmGap(); if (fg) { m.className = 'msg bad'; m.textContent = fg; return; }
     if (!key) { m.className = 'msg warn'; m.textContent = 'Connect this device first, below.'; return; }
     busy = true; m.className = 'msg'; m.textContent = 'Publishing…';
     var t = T(), repoApi = 'https://api.github.com/repos/' + OWNER + '/' + t.repo, api = repoApi + '/contents/' + s + '.html', H = { Authorization: 'Bearer ' + key, Accept: 'application/vnd.github+json' };
