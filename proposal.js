@@ -41,6 +41,21 @@
   function list(a) { return Array.isArray(a) ? a : []; }
   function joinAnd(a) { return a.length < 2 ? (a[0] || '') : a.slice(0, -1).join(', ') + (a.length > 2 ? ',' : '') + ' and ' + a[a.length - 1]; }
 
+  /* copy that follows the picks (Jumbo's QC, Nov 30): {count:Pick name} is the count in words ({Count:...} capitalized),
+     {if Pick name}...{/if} shows only while the pick is in, {if !Pick name} while it's out, A+B needs both, and Pick name>1 (or <, =) checks the count */
+  var WORDS = ['no', 'one', 'two', 'three', 'four', 'five', 'six', 'seven', 'eight', 'nine', 'ten', 'eleven', 'twelve'];
+  function live(s) { return /\{(if |count:|Count:)/.test(String(s || '')); }
+  function follow(s, n) {
+    s = String(s || '');
+    var re = /\{if (!?)([^{}]+?)\}((?:(?!\{if )[\s\S])*?)\{\/if\}/, g = 0;
+    while (re.test(s) && g++ < 50) s = s.replace(re, function (_, neg, keys, body) { var on = keys.split('+').every(function (k) { var m = k.match(/^(.*?)\s*([<>=])\s*(\d+)\s*$/); if (!m) return k.trim().charAt(0) === '!' ? !(n(k.trim().slice(1)) > 0) : n(k) > 0; var c = n(m[1]), v = Number(m[3]); return m[2] === '>' ? c > v : m[2] === '<' ? c < v : c === v; }); return (neg ? !on : on) ? body : ''; });
+    s = s.replace(/\{(count|Count):([^{}]+)\}/g, function (_, k, key) { var c = n(key), w = WORDS[c] != null ? WORDS[c] : String(c); return k === 'Count' ? w.charAt(0).toUpperCase() + w.slice(1) : w; });
+    return s.replace(/[ \t]{2,}/g, ' ').replace(/ +([.,;])/g, '$1');
+  }
+  function prose(t) { return String(t || '').split(/\n\s*\n/).filter(function (x) { return x.trim(); }).map(function (x) { return '<p>' + esc(x.trim()) + '</p>'; }).join(''); }
+  /* "1 × club films" reads "1 × club film" */
+  function one(name) { return name.replace(/ies$/, 'y').replace(/(ch|sh|ss|x)es$/, '$1').replace(/([^s])s$/, '$1'); }
+
   /* vimeo.com/ID/HASH, vimeo.com/ID?h=HASH or player.vimeo.com/video/ID?h=HASH */
   function vimeo(url) {
     var m = String(url || '').match(/vimeo\.com\/(?:video\/)?(\d+)(?:\/([0-9a-f]+))?(?:[^#]*[?&]h=([0-9a-f]+))?/i);
@@ -120,9 +135,13 @@
       h.push('<section class="sec" id="year"><p class="label">' + esc(cal.label || 'The calendar') + '</p><ol class="line" id="line"></ol>' + (cal.note ? '<p class="calnote">' + esc(cal.note) + '</p>' : '') + '</section>');
     }
 
-    sections.forEach(function (x) {
-      h.push('<section class="sec">' + (x.heading ? '<p class="label">' + esc(x.heading) + '</p>' : '') + '<div class="prose">' + String(x.text || '').split(/\n\s*\n/).filter(function (t) { return t.trim(); }).map(function (t) { return '<p>' + esc(t.trim()) + '</p>'; }).join('') + '</div></section>');
+    var nOf = function (k) { var it = BY[String(k).trim()]; k = String(k).trim().toLowerCase(); it = it || items.filter(function (x) { return x.name.trim().toLowerCase() === k; })[0]; return it ? count(it) : 0; };
+    d._live = [];
+    sections.forEach(function (x, i) {
+      var lv = live(x.text); if (lv) d._live.push({ i: i, text: x.text });
+      h.push('<section class="sec">' + (x.heading ? '<p class="label">' + esc(x.heading) + '</p>' : '') + '<div class="prose"' + (lv ? ' id="sec' + i + '"' : '') + '>' + prose(lv ? follow(x.text, nOf) : x.text) + '</div></section>');
     });
+    d._nOf = nOf;
     if (items.length || packs.length) {
       h.push('<section class="sec" id="build"><p class="label">' + esc(d.picks.label || 'Build your year') + '</p>');
       if (plans.length > 1) {
@@ -214,8 +233,11 @@
       [].forEach.call(el.querySelectorAll('[data-pp]'), function (x) { x.textContent = money(priced(packs[Number(x.getAttribute('data-pp'))], p)); });
       /* only the first letter drops, so names like Jumbo’s, January or Park Play keep their capitals (Nov 30) */
       var lc = function (n) { return /^[A-Z][a-z’']/.test(n) ? n.charAt(0).toLowerCase() + n.slice(1) : n; };
-      var names = items.filter(function (it) { return count(it) > 0; }).map(function (it) { return it.type === 'qty' ? it.val + ' × ' + lc(it.name) : lc(it.name); });
-      if (pack()) names.unshift(pack().name);
+      /* a single thing reads "the shoot day in January"; names that open with your, the, a or our keep theirs */
+      var the = function (n) { n = lc(n); return /^(the|your|a|an|our)\s/i.test(n) ? n : 'the ' + n; };
+      var names = items.filter(function (it) { return count(it) > 0; }).map(function (it) { return it.type === 'qty' ? it.val + ' × ' + (it.val === 1 ? one(lc(it.name)) : lc(it.name)) : the(it.name); });
+      if (pack()) names.unshift(the(pack().name));
+      (d._live || []).forEach(function (s) { var x = $('sec' + s.i); if (x) x.innerHTML = prose(follow(s.text, d._nOf)); });
       if ($('what')) $('what').textContent = names.length ? 'This includes ' + joinAnd(names) + '.' : 'Pick anything above to build the plan.';
       if ($('sum')) $('sum').textContent = money(t);
       if ($('fsum')) $('fsum').textContent = money(t);
