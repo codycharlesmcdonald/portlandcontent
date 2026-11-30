@@ -887,6 +887,20 @@ body[data-couple="1"] details.gen{display:none}
     var miss = (data.films || []).map(function (f, i) { return f && (f.title || f.thumb || f.vimeo) && !String(f.vimeo || '').trim() ? 'film ' + (i + 1) + ', “' + (f.title || 'untitled') + '”' : ''; }).filter(Boolean);
     return miss.length ? 'Add the Vimeo link to ' + miss.join(' and ') + ' under Films, or take ' + (miss.length > 1 ? 'them' : 'it') + ' out.' : '';
   }
+  /* and Vimeo has to play each one: its oembed answers 200 for an unlisted, embeddable film and 404 for a review-only cut or a
+     private video (Cody, Nov 30, Peekaboo card 10521049923: Jessica texted that the embracerefresh sample's link didn't work) */
+  function filmsPlay(){
+    if (isCouple()) return Promise.resolve('');
+    var fs = (data.films || []).map(function (f, i) { return { f: f, i: i }; }).filter(function (x) { return x.f && String(x.f.vimeo || '').trim(); });
+    return Promise.all(fs.map(function (x) {
+      var v = PCProposal.vimeo(x.f.vimeo), name = 'film ' + (x.i + 1) + ', “' + (x.f.title || 'untitled') + '”';
+      if (!v) return name + ' (not a Vimeo link)';
+      return fetch('https://vimeo.com/api/oembed.json?url=' + encodeURIComponent(v.page), { cache: 'no-store' }).then(function (r) { return r.status === 200 ? '' : name; }, function () { return name; });
+    })).then(function (bad) {
+      bad = bad.filter(Boolean);
+      return bad.length ? 'Vimeo won’t play ' + bad.join(' and ') + '. Put in the unlisted, embeddable link (not a review link) under Films, or take ' + (bad.length > 1 ? 'them' : 'it') + ' out. Nothing changed on the site.' : '';
+    });
+  }
   var busy = false;
   function publish(){
     var m = $('pubMsg'), key = store(KEY), s = data.slug;
@@ -897,11 +911,14 @@ body[data-couple="1"] details.gen{display:none}
     var dg = delivGap(); if (dg) { m.className = 'msg bad'; m.textContent = dg + ' It’s under Delivery and access.'; $('delivBox').open = true; return; }
     var fg = filmGap(); if (fg) { m.className = 'msg bad'; m.textContent = fg; return; }
     if (!key) { m.className = 'msg warn'; m.textContent = 'Connect this device first, below.'; return; }
-    busy = true; m.className = 'msg'; m.textContent = 'Publishing…';
+    busy = true; m.className = 'msg'; m.textContent = 'Checking the films, then publishing…';
     var t = T(), repoApi = 'https://api.github.com/repos/' + OWNER + '/' + t.repo, api = repoApi + '/contents/' + s + '.html', H = { Authorization: 'Bearer ' + key, Accept: 'application/vnd.github+json' };
     var out = published(), html = guideStubbed() ? guideStub(out) : isCouple() ? guidePage(out) : PCProposal.shell(out);
     /* the one key covers every brand's repo; one that can't reach this brand's repo yet gets a plain line, not a failed publish */
-    fetch(repoApi, { headers: H, cache: 'no-store' }).then(function (r) {
+    filmsPlay().then(function (bad) {
+      if (bad) throw new Error('films:' + bad);
+      return fetch(repoApi, { headers: H, cache: 'no-store' });
+    }).then(function (r) {
       if (r.status === 401) throw new Error('401');
       return r.ok ? r.json() : null;
     }).then(function (repo) {
@@ -924,6 +941,7 @@ body[data-couple="1"] details.gen{display:none}
       index(s, H, t);
     }).catch(function (e) {
       busy = false; m.className = 'msg bad';
+      if (e.message.indexOf('films:') === 0) { m.textContent = e.message.slice(6); return; }
       if (e.message === 'access') { m.className = 'msg warn'; m.innerHTML = 'Your key can’t reach ' + esc(t.repo) + ' yet. Add it to the key’s Repository access, <a href="' + STEP + '" target="_blank" rel="noopener">the step on Opens</a>, then publish again.'; return; }
       m.textContent = e.message === 'hand' ? t.site.replace('https://', '') + s + ' is a page built by hand, so the builder won’t replace it. Pick another web address.' :
         /401|403/.test(e.message) ? 'GitHub turned the key down. It may have expired. Make a new one below.' : 'Publishing didn’t go through (' + e.message + '). Nothing changed on the site.';
