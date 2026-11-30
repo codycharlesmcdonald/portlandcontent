@@ -197,10 +197,12 @@ body[data-couple="1"] details.gen{display:none}
         <label class="f"><span>Second accent</span><span class="color"><input type="color" data-c="brand.accent2"><input type="text" data-k="brand.accent2" placeholder="#D9B45A"></span></label>
       </div>
       <p class="msg" id="colorMsg"></p>
-      <label class="f"><span>Type</span><select data-k="brand.fonts"><option value="serif">DM Serif Display and Figtree</option><option value="bodoni">Bodoni Moda and Hanken Grotesk</option><option value="fraunces">Fraunces and Instrument Sans</option><option value="mwf">Fraunces and Figtree</option></select></label>
+      <label class="f"><span>Type</span><select data-k="brand.fonts"><option value="serif">DM Serif Display and Figtree</option><option value="bodoni">Bodoni Moda and Hanken Grotesk</option><option value="fraunces">Fraunces and Instrument Sans</option><option value="mwf">Fraunces and Figtree</option><option value="archivo">Archivo, condensed titles</option></select></label>
       <label class="f"><span>Logo link <em>optional, a PNG or SVG web address</em></span><input type="url" data-k="brand.logo"></label>
       <label class="f"><span>Banner photo link <em>optional, a wide still from their films</em></span><input type="url" data-k="brand.image"></label>
       <label class="f"><span>What the photo shows</span><input type="text" data-k="brand.imageAlt"></label>
+      <label class="f"><span>Banner film <em>optional Vimeo link, Reel plays it muted over the photo on the live page</em></span><input type="url" data-k="brand.video"></label>
+      <label class="f"><span>Strip of stills <em>Reel, one image link per line, our own footage only</em></span><textarea rows="4" data-k="brand.reel"></textarea></label>
     </details>
 
     <details class="gen"><summary>Title and opening</summary>
@@ -461,7 +463,7 @@ body[data-couple="1"] details.gen{display:none}
 
   /* list editors: each list names its fields */
   var LISTS = {
-    ideas: { one: 'Idea', make: function(){ return { title: '', text: '' }; }, f: [['title', 'Title'], ['text', 'What it does for them', 'area']] },
+    ideas: { one: 'Idea', make: function(){ return { title: '', text: '' }; }, f: [['title', 'Title'], ['text', 'What it does for them', 'area'], ['image', 'Still, optional (Reel shows it)', 'url']] },
     sections: { one: 'Section', make: function(){ return { heading: '', text: '' }; }, f: [['heading', 'Heading'], ['text', 'Text, a blank line starts a paragraph', 'area']] },
     'packages.items': { one: 'Package', make: function(){ return { name: '', price: '', deliverables: '', note: '', recommended: false }; }, f: [['name', 'Name'], ['price', 'Price', 'num'], ['deliverables', 'What it includes, one per line', 'area'], ['note', 'Small print under it'], ['recommended', 'Mark it recommended', 'check']] },
     'picks.items': { one: 'Pick', make: function(){ return { id: uid(), name: '', desc: '', type: 'on', price: '', val: true, min: 0, max: 4, unit: '' }; }, f: [['name', 'Name'], ['desc', 'What it is', 'area'], ['type', 'How they pick it', 'type'], ['price', 'Price, each', 'num'], ['val', 'Starts on, or how many', 'val'], ['max', 'Most they can pick', 'numq'], ['unit', 'Each one is a', 'textq']] },

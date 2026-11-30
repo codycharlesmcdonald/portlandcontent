@@ -13,6 +13,7 @@
     mulish: { link: 'family=Mulish:ital,wght@0,400..800;1,400..700&family=Figtree:wght@400;500;600', display: '"Mulish", "Helvetica Neue", Arial, sans-serif', body: '"Figtree", "Helvetica Neue", Arial, sans-serif' },
     baskerville: { link: 'family=Baskervville:ital@0;1&family=Nunito+Sans:wght@400;600', display: '"Baskervville", Baskerville, Georgia, serif', body: '"Nunito Sans", "Helvetica Neue", Arial, sans-serif' },
     figtree: { link: 'family=Figtree:ital,wght@0,400..700;1,400..600', display: '"Figtree", "Helvetica Neue", Arial, sans-serif', body: '"Figtree", "Helvetica Neue", Arial, sans-serif' },
+    archivo: { link: 'family=Archivo:ital,wdth,wght@0,62..125,400..900;1,62..125,400..700', display: '"Archivo", "Arial Narrow", "Helvetica Neue", Arial, sans-serif', body: '"Archivo", "Helvetica Neue", Arial, sans-serif' },
     fraunces: { link: 'family=Fraunces:ital,opsz,wght@0,9..144,400..600;1,9..144,400..600&family=Instrument+Sans:wght@400;500;600', display: '"Fraunces", Georgia, serif', body: '"Instrument Sans", "Helvetica Neue", Arial, sans-serif' }
   };
   /* MOCKUP-RULES: these near-blacks never go on a brand page */
@@ -23,6 +24,7 @@
     vivianlee: { name: 'Vivian Lee', line: 'A quiet, elegant proposal for a nonprofit or an event, centered, with fine rules and lots of air.', from: 'vivianleefoundation', fonts: 'bodoni', colors: { bg: '#EEF0EA', ink: '#232823', accent: '#4C6A53', accent2: '#E9CB93' } },
     maxbp: { name: 'MaxBP', line: 'A day-in-the-life pitch for a product or a founder, big sans type on a deep color.', from: 'maxbp', fonts: 'mulish', colors: { bg: '#1F423C', ink: '#FFFFFF', accent: '#F6C344', accent2: '#132B27' } },
     embrace: { name: 'Embrace', line: 'A warm editorial plan for a studio or shop with a story to tell, set like a magazine.', from: 'peekabooboudoir', fonts: 'baskerville', colors: { bg: '#FFFFFF', ink: '#14212A', accent: '#9D5A31', accent2: '#F0C29E' } },
+    reel: { name: 'Reel', line: 'A pitch deck in motion for a client with footage to show: the title beside a tall film, a drifting strip of stills, and a still with each idea.', from: 'jumbos2027', fonts: 'archivo', colors: { bg: '#0A0E14', ink: '#F2F0EB', accent: '#FF5A36', accent2: '#7FB8FF' } },
     roku: { name: 'Roku', line: 'One ad or spot pitched like a film, with the title over the still.', from: 'wenatcheeroku', fonts: 'bodoni', colors: { bg: '#0F1115', ink: '#F1EDE6', accent: '#F0B35A', accent2: '#6C8CFF' } },
     plan: { name: 'Plan page', line: 'A content plan for a client we already film for, as numbered steps in one plain column (Real Estate Rob, LucidWild, Wow and Flutterville).', from: 'realestaterobpdx', fonts: 'serif', colors: { bg: '#0B0B0B', ink: '#F4F2EE', accent: '#EE1D52', accent2: '#B4B0A8' } },
     editorial: { name: 'Editorial scroll', line: 'Rob plan direction A: one long read with the picks inline and a slim total bar that follows you.', from: 'rob-plan-directions', fonts: 'serif', colors: null },
@@ -103,7 +105,8 @@
     h.push('<style>' + css + '</style>');
     h.push('<header class="wrap mast"><span>' + (b.logo ? '<img class="logo" src="' + esc(b.logo) + '" alt="' + esc(name) + ' logo">' : '') + '<b>' + esc(d.studio || 'Portland Content') + '</b> for ' + esc(name) + '</span>' + (d.client.prepared ? '<span>' + esc(d.client.prepared) + '</span>' : '') + '</header>');
     h.push('<section class="wrap title">' + (d.title.kicker ? '<p class="for">' + esc(d.title.kicker) + '</p>' : '') + '<h1>' + em(d.title.name || name) + '</h1></section>');
-    if (b.image) h.push('<div class="art"><div class="still"><img src="' + esc(b.image) + '" alt="' + esc(b.imageAlt || '') + '"></div></div>');
+    var hv = vimeo(b.video);
+    if (b.image) h.push('<div class="art"><div class="still"><img src="' + esc(b.image) + '" alt="' + esc(b.imageAlt || '') + '">' + (hv ? '<span class="loop" data-loop="' + esc(hv.player) + '" data-page="' + esc(hv.page) + '"></span>' : '') + '</div></div>');
 
     var jumps = [];
     if (ideas.length) jumps.push(['ideas', d.ideasLabel || 'Ideas for the year']);
@@ -117,12 +120,18 @@
     if (d.lede.headline || list(d.lede.paras).length) {
       h.push('<div class="lede"><h2>' + em(d.lede.headline || '') + '</h2><div>' + list(d.lede.paras).filter(Boolean).map(function (p) { return '<p>' + esc(p) + '</p>'; }).join('') + '</div></div>');
     }
+    /* a strip of stills that drifts across the page (the Reel design shows it; one image link per line in the builder) */
+    var reel = String(b.reel || '').split(/\n+/).map(function (x) { return x.trim(); }).filter(Boolean);
+    if (reel.length) {
+      var frames = reel.map(function (src) { return '<img src="' + esc(src) + '" alt="">'; }).join('');
+      h.push('</article></main><div class="reel" aria-hidden="true"><div class="track">' + frames + frames + '</div></div><main><article class="wrap view rest">');
+    }
 
     var duo = ideas.length && cal.mode === 'year' && calItems.length;
     if (duo) h.push('<div class="duo">');
     if (ideas.length) {
       h.push('<section class="sec" id="ideas"><p class="label">' + esc(d.ideasLabel || 'Ideas for the year') + '</p><ol class="ideas">' + ideas.map(function (x, i) {
-        return '<li><span class="n">' + (i + 1) + '</span><h3>' + esc(x.title) + '</h3><p>' + esc(x.text || '') + '</p></li>';
+        return '<li' + (x.image ? ' class="has-img"' : '') + '>' + (x.image ? '<img class="ii" src="' + esc(x.image) + '" alt="" loading="lazy">' : '') + '<span class="n">' + (i + 1) + '</span><h3>' + esc(x.title) + '</h3><p>' + esc(x.text || '') + '</p></li>';
       }).join('') + '</ol></section>');
     }
     if (cal.mode === 'year' && calItems.length) {
@@ -239,7 +248,15 @@
       if (pack()) names.unshift(the(pack().name));
       (d._live || []).forEach(function (s) { var x = $('sec' + s.i); if (x) x.innerHTML = prose(follow(s.text, d._nOf)); });
       if ($('what')) $('what').textContent = names.length ? 'This includes ' + joinAnd(names) + '.' : 'Pick anything above to build the plan.';
-      if ($('sum')) $('sum').textContent = money(t);
+      /* the Reel total counts to its new figure */
+      if ($('sum')) {
+        var se = $('sum'), from = Number(se.getAttribute('data-v')), reelOn = el.classList.contains('d-reel') && !(root.matchMedia && root.matchMedia('(prefers-reduced-motion: reduce)').matches);
+        se.setAttribute('data-v', t);
+        if (reelOn && !isNaN(from) && se.textContent && from !== t) {
+          var t0 = performance.now(), go = function (now) { var k = Math.min(1, (now - t0) / 450), e = 1 - Math.pow(1 - k, 3), v = from + (t - from) * e; se.textContent = money(k < 1 ? Math.round(v) : t); if (k < 1) requestAnimationFrame(go); };
+          requestAnimationFrame(go);
+        } else se.textContent = money(t);
+      }
       if ($('fsum')) $('fsum').textContent = money(t);
       var mo = Number(p.months) > 1 ? 'About ' + money(ten(t / Number(p.months))) + ' a month' : '';
       if ($('mo')) $('mo').textContent = mo;
@@ -321,6 +338,25 @@
       var a = img.closest('a'); if (!a || !a.getAttribute('data-vid')) return;
       fetch('https://vimeo.com/api/oembed.json?width=1280&url=' + encodeURIComponent(a.href)).then(function (r) { return r.json(); }).then(function (j) { if (j.thumbnail_url) img.src = j.thumbnail_url; }).catch(function () {});
     });
+    /* Reel motion (Cody's artifact comment, Nov 30: "an interactive animated polish with more substantial imagery").
+       Sections rise in as they enter, the hero film loops muted over its still on the live sites, and none of it runs with reduced motion. */
+    var calm = root.matchMedia && root.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    if (el.classList.contains('d-reel')) {
+      var loopEl = el.querySelector('.art .loop');
+      if (loopEl && !calm && /(^|\.)(portlandcontent\.com|macfilmproductions\.com|localhost|127\.0\.0\.1)$/.test(location.hostname)) {
+        var lf = document.createElement('iframe'); lf.src = loopEl.getAttribute('data-loop') + 'background=1&muted=1&loop=1&dnt=1'; lf.title = 'Film loop'; lf.allow = 'autoplay'; lf.setAttribute('tabindex', '-1');
+        lf.onload = function () { setTimeout(function () { lf.classList.add('on'); }, 900); }; loopEl.appendChild(lf);
+        /* cover the frame at the film's own shape, so a 9:16 film fills a 4:5 box with no still at its sides */
+        fetch('https://vimeo.com/api/oembed.json?url=' + encodeURIComponent(loopEl.getAttribute('data-page'))).then(function (r) { return r.json(); }).then(function (j) { if (j.width && j.height) loopEl.style.setProperty('--ar', j.width / j.height); }).catch(function () {});
+      }
+      if (!calm && 'IntersectionObserver' in root) {
+        var rv = [].slice.call(el.querySelectorAll('.lede, .sec, .ideas li, .films figure, .close'));
+        rv.forEach(function (x) { x.classList.add('rv'); });
+        var io = new IntersectionObserver(function (es) { es.forEach(function (x) { if (x.isIntersecting) { x.target.classList.add('in'); io.unobserve(x.target); } }); }, { rootMargin: '0px 0px -8% 0px', threshold: 0.08 });
+        rv.forEach(function (x) { io.observe(x); });
+        setTimeout(function () { rv.forEach(function (x) { if (x.getBoundingClientRect().top < innerHeight) x.classList.add('in'); }); }, 1200);
+      }
+    }
     /* a vertical still gives up the wide first slot, so a 9:16 film isn't a screen and a half tall (Jumbo's, Nov 30) */
     [].forEach.call(el.querySelectorAll('.films figure img'), function (img) {
       var t = function () { if (img.naturalHeight > img.naturalWidth) img.closest('figure').classList.add('tall'); };
