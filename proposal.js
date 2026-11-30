@@ -332,7 +332,20 @@
       '<script type="application/json" id="proposal-data">\n' + json + '\n</script>\n<script src="' + base + 'proposal.js"></script>\n</body>\n</html>\n';
   }
 
-  root.PCProposal = { render: render, shell: shell, vimeo: vimeo, fonts: FONTS, banned: BANNED, designs: DESIGNS };
+  /* the code block for a brand site's own page (Cody, comment 10557395626, Nov 30: Mac Films proposals live on macfilmproductions.com
+     like the wedding guides on macweddingfilms.com). The page keeps the site's header; the proposal draws itself from the data below
+     with the one copy of proposal.js and proposal.css on portlandcontent.com. */
+  function squarespace(data) {
+    var d = defaults(JSON.parse(JSON.stringify(data)));
+    var f = FONTS[d.brand.fonts] || FONTS.serif, bg = hex(d.brand.bg, '#000000');
+    var json = JSON.stringify(data, null, 1).replace(/</g, '\\u003c');
+    return '<link rel="stylesheet" href="https://fonts.googleapis.com/css2?' + f.link + '&display=swap">\n<link rel="stylesheet" href="https://portlandcontent.com/proposal.css">\n' +
+      '<style>html,body{background:' + bg + '} #proposal.pcp .foot{display:none} #proposal.pcp{min-height:0}</style>\n' +
+      '<div id="proposal"><noscript><p style="padding:24px">This proposal needs JavaScript. Write to cody@macfilmproductions.com and I’ll send it another way.</p></noscript></div>\n' +
+      '<script type="application/json" id="proposal-data">\n' + json + '\n</script>\n<script src="https://portlandcontent.com/proposal.js"></script>\n';
+  }
+
+  root.PCProposal = { render: render, shell: shell, squarespace: squarespace, vimeo: vimeo, fonts: FONTS, banned: BANNED, designs: DESIGNS };
 
   /* a published page draws itself */
   if (typeof document !== 'undefined') {

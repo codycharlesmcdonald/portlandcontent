@@ -5,6 +5,7 @@
      CoupleGuide.squarespace(guide)     the one code block for macweddingfilms.com (the CSS scoped under .cg, as couple-guide-to-squarespace.py did)
      CoupleGuide.meta(profile)          the Squarespace page's address, titles and search text
      CoupleGuide.live(profile)          run from the Squarespace editor tab: makes or updates macweddingfilms.com/<a>-and-<b>
+     CoupleGuide.liveProposal(data)     the same for a Mac Films proposal on macfilmproductions.com/<slug> (fish-iguana-lbw9)
    Rules for the format: basecamp-tools/docs/handoffs/COUPLE-GUIDE-FORMAT.md. */
 (function (root) {
   'use strict';
@@ -177,34 +178,37 @@
   var KEEP = ['backgroundSource', 'enabled', 'starred', 'type', 'description', 'folder', 'dropdown', 'homepage', 'typeName', 'regionName', 'synchronizing', 'iTunesEnabled', 'categoryPagesSeoHidden', 'tagPagesSeoHidden', 'headerFooterVisibilitySettings', 'qrCodeEnabled', 'pagePermissionType', 'typeLabel', 'passwordProtected', 'draft'];
   function sha(s) { return crypto.subtle.digest('SHA-256', new TextEncoder().encode(s)).then(function (b) { return Array.prototype.map.call(new Uint8Array(b), function (x) { return x.toString(16).padStart(2, '0'); }).join(''); }); }
   function sorted(o) { return JSON.stringify(o, function (k, v) { return v && typeof v === 'object' && !Array.isArray(v) ? Object.keys(v).sort().reduce(function (m, x) { m[x] = v[x]; return m; }, {}) : v; }); }
-  function live(profile, opts) {
+  /* one page on a brand's Squarespace site, from its editor tab: spec { urlId, title, navigationTitle, seoTitle, seoDescription, html,
+     model (collection id) or modelUrlId, site, drop: [collection settings not to copy from the model] } */
+  function livePage(spec, opts) {
     opts = opts || {};
     var crumb = (document.cookie.match(/(?:^|; )crumb=([^;]+)/) || [])[1];
     if (!crumb || !/squarespace\.com$/.test(location.hostname)) return Promise.reject(new Error('run this from the Squarespace editor tab'));
-    var miss = check(profile); if (miss.length) return Promise.reject(new Error('the profile still needs ' + miss.join(', ')));
     var H = { 'X-CSRF-Token': crumb }, HJ = { 'Content-Type': 'application/json', 'X-CSRF-Token': crumb };
-    var M = meta(profile), P = JSON.parse(JSON.stringify(profile)), out = { urlId: M.urlId };
+    var M = spec, html = spec.html, out = { urlId: M.urlId };
     var j = function (u, o) { return fetch(u, o).then(function (r) { if (!r.ok) throw new Error(u + ' ' + r.status); return r.json(); }); };
     var page = function (id) { return j('/api/pages/by-collection-id/' + id, { headers: H }); };
-    var html, model, modelPage, id;
-    return Promise.all(P.films.map(function (f) { return f.poster ? f.poster : poster(f.vimeo).then(function (u) { f.poster = u; return u; }); }))
-      .then(function () { return load(opts.base); })
-      .then(function (base) { html = squarespace(fill(base, P)); return sha(html); })
-      .then(function (h) { out.sha = h; return j('/api/commondata/GetCollectionSettings?collectionId=' + MODEL, { headers: H }); })
-      .then(function (k) { model = k; return page(MODEL); })
-      .then(function (mp) { modelPage = mp; out.modelBefore = sorted(mp); return j('/api/commondata/GetCollections', { headers: H }).catch(function () { return null; }); })
-      .then(function (list) {
-        /* GetCollections answers { collections: { id: {...} } }; with no list, stop rather than risk a second page at the address */
-        var all = list && list.collections;
-        if (!all || typeof all !== 'object') throw new Error('couldn’t read the page list, so nothing was made');
-        var hit = Object.keys(all).map(function (k) { return all[k]; }).filter(function (c) { return c && c.urlId === M.urlId; })[0];
-        if (hit) { id = hit.id; out.made = false; return null; }
+    var all = function () { return j('/api/commondata/GetCollections', { headers: H }).then(function (l) { var c = l && l.collections; if (!c || typeof c !== 'object') throw new Error('couldn’t read the page list, so nothing was made'); return Object.keys(c).map(function (k) { return c[k]; }); }); };
+    var MODELID = spec.model, model, modelPage, id;
+    return sha(html)
+      .then(function (h) { out.sha = h; return all(); })
+      .then(function (cols) {
+        if (!MODELID) MODELID = (cols.filter(function (c) { return c && c.urlId === spec.modelUrlId; })[0] || {}).id;
+        if (!MODELID) throw new Error('no model page at ' + spec.modelUrlId);
+        var hit = cols.filter(function (c) { return c && c.urlId === M.urlId; })[0];
+        if (hit) { id = hit.id; out.made = false; }
+        return j('/api/commondata/GetCollectionSettings?collectionId=' + MODELID, { headers: H });
+      })
+      .then(function (k) { model = k; return page(MODELID); })
+      .then(function (mp) {
+        modelPage = mp; out.modelBefore = sorted(mp);
+        if (id) return null;
         if (opts.dry) { out.made = 'would make'; return null; }
-        var cd = {}; KEEP.forEach(function (x) { if (x in model) cd[x] = model[x]; });
-        Object.assign(cd, { title: M.title, navigationTitle: M.navigationTitle, urlId: M.urlId, password: '', seoData: Object.assign({}, model.seoData || {}, { seoTitle: M.seoTitle, seoDescription: M.seoDescription, seoHidden: true }) });
+        var cd = {}; KEEP.forEach(function (x) { if (x in model && (spec.drop || []).indexOf(x) < 0) cd[x] = model[x]; });
+        Object.assign(cd, { title: M.title, navigationTitle: M.navigationTitle || M.title, urlId: M.urlId, password: '', seoData: Object.assign({}, model.seoData || {}, { seoTitle: M.seoTitle || M.title, seoDescription: M.seoDescription || '', seoHidden: true }) });
         return j('/api/commondata/SaveCollectionSettings', { method: 'POST', headers: HJ, body: JSON.stringify({ collectionData: cd, memberAreaData: {} }) })
-          .then(function () { return j('/api/commondata/GetCollections', { headers: H }); })
-          .then(function (l2) { var c2 = l2.collections || {}; id = (Object.keys(c2).map(function (k) { return c2[k]; }).filter(function (c) { return c && c.urlId === M.urlId; })[0] || {}).id; out.made = true; if (!id) throw new Error('made the page but can’t find it at ' + M.urlId); });
+          .then(all)
+          .then(function (c2) { id = (c2.filter(function (c) { return c && c.urlId === M.urlId; })[0] || {}).id; out.made = true; if (!id) throw new Error('made the page but can’t find it at ' + M.urlId); });
       })
       .then(function () {
         if (opts.dry) return { dry: true };
@@ -215,6 +219,7 @@
             var hex = function (n) { return Array.prototype.map.call(crypto.getRandomValues(new Uint8Array(n / 2)), function (b) { return b.toString(16).padStart(2, '0'); }).join(''); };
             sec = JSON.parse(JSON.stringify(modelPage.regions[0].sections[0]));
             sec.id = hex(24); delete sec.parentSectionId; sec.regionId = pg.regions[0].id; sec.fluidEngineContext.id = hex(24);
+            sec.fluidEngineContext.gridContents = sec.fluidEngineContext.gridContents.slice(0, 1);
             sec.fluidEngineContext.gridContents[0].content.value.id = hex(20);
             pg.regions[0].sections = [sec];
             gc = sec.fluidEngineContext.gridContents;
@@ -230,10 +235,32 @@
       .then(function (back) {
         if (!back) return null;
         out.id = id;
-        return sha(back.regions[0].sections[0].fluidEngineContext.gridContents[0].content.value.value.html).then(function (h) { out.backSha = h; out.ok = h === out.sha; return page(MODEL); });
+        return sha(back.regions[0].sections[0].fluidEngineContext.gridContents[0].content.value.value.html).then(function (h) { out.backSha = h; out.ok = h === out.sha; return page(MODELID); });
       })
-      .then(function (mp) { if (mp) out.modelUnchanged = sorted(mp) === out.modelBefore; delete out.modelBefore; out.url = 'https://www.macweddingfilms.com/' + M.urlId; return out; });
+      .then(function (mp) { if (mp) out.modelUnchanged = sorted(mp) === out.modelBefore; delete out.modelBefore; out.url = spec.site + M.urlId; return out; });
   }
 
-  root.CoupleGuide = { blank: blank, norm: norm, fill: fill, check: check, poster: poster, squarespace: squarespace, meta: meta, load: load, live: live, base: BASE };
+  /* the couple guide on macweddingfilms.com (falcon-fennel-ska6), modelled on Kevin & Kelly's guide */
+  function live(profile, opts) {
+    opts = opts || {};
+    var miss = check(profile); if (miss.length) return Promise.reject(new Error('the profile still needs ' + miss.join(', ')));
+    var M = meta(profile), P = JSON.parse(JSON.stringify(profile));
+    return Promise.all(P.films.map(function (f) { return f.poster ? f.poster : poster(f.vimeo).then(function (u) { f.poster = u; return u; }); }))
+      .then(function () { return load(opts.base); })
+      .then(function (base) { return livePage(Object.assign({}, M, { html: squarespace(fill(base, P)), model: MODEL, site: 'https://www.macweddingfilms.com/' }), opts); });
+  }
+
+  /* a Mac Films proposal on macfilmproductions.com (fish-iguana-lbw9), from the builder's published data (PCBuilder.data() or the
+     proposal-data of its proposals page). Needs proposal.js loaded in the editor tab for PCProposal.squarespace. Modelled on the
+     In Good Hands estimate page (Not Linked, hidden from search), with the site's header and footer kept. */
+  function liveProposal(data, opts) {
+    if (typeof PCProposal === 'undefined' || !PCProposal.squarespace) return Promise.reject(new Error('load https://portlandcontent.com/proposal.js in this tab first'));
+    var name = (data.client && data.client.name) || data.pageTitle || data.slug;
+    if (!/^[a-z0-9][a-z0-9-]{1,59}$/.test(data.slug || '')) return Promise.reject(new Error('the proposal needs its web address (slug)'));
+    return livePage({ urlId: data.slug, title: data.pageTitle || name, navigationTitle: name, seoTitle: (data.title && data.title.kicker) || ('A plan for ' + name),
+      seoDescription: data.description || ('A plan for ' + name + ' from Mac Films.'), html: PCProposal.squarespace(data), modelUrlId: (opts && opts.modelUrlId) || 'in-good-hands-estimate',
+      site: 'https://www.macfilmproductions.com/', drop: ['headerFooterVisibilitySettings'] }, opts);
+  }
+
+  root.CoupleGuide = { blank: blank, norm: norm, fill: fill, check: check, poster: poster, squarespace: squarespace, meta: meta, load: load, live: live, livePage: livePage, liveProposal: liveProposal, base: BASE };
 })(typeof window !== 'undefined' ? window : this);

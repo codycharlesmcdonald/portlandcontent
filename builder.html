@@ -407,15 +407,17 @@ body[data-couple="1"] details.gen{display:none}
     return '<!doctype html>\n<html lang="en">\n<head>\n<meta charset="utf-8">\n<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">\n<meta name="generator" content="Portland Content proposal builder">\n' +
       guide() + '\n<script type="application/json" id="proposal-data">\n' + JSON.stringify(out, null, 1).replace(/</g, '\\u003c') + '\n<\/script>\n</html>\n';
   }
-  /* a wedding guide's address is its page on macweddingfilms.com (Cody, comment 10557356793): the proposals copy is a redirect there
-     that keeps the couple's profile, so the builder can open it again. The starters have no site page, so they publish in full. */
-  var MWF_SITE = 'https://www.macweddingfilms.com/';
-  function guideStubbed(){ return isCouple() && !/^(sample-)?client-and-partner$/.test(data.slug || ''); }
+  /* a wedding guide's address is its page on macweddingfilms.com (Cody, comment 10557356793), and a Mac Films proposal's is its page on
+     macfilmproductions.com (comment 10557395626): the proposals copy is a redirect there that keeps the profile, so the builder can open
+     it again. The starters and samples have no site page, so they publish in full. */
+  var MWF_SITE = 'https://www.macweddingfilms.com/', MF_SITE = 'https://www.macfilmproductions.com/';
+  function siteHome(){ return isCouple() ? MWF_SITE : data.studio === 'Mac Films' ? MF_SITE : ''; }
+  function guideStubbed(){ return !!siteHome() && !/^sample-|^(sample-)?client-and-partner$/.test(data.slug || ''); }
   function guideStub(out){
-    var to = MWF_SITE + data.slug, a = esc(to), c = data.couple || {}, name = esc(((c.a || '') + ' & ' + (c.b || '')).replace(/^ & | & $/g, ''));
+    var to = siteHome() + data.slug, a = esc(to), c = data.couple || {}, name = isCouple() ? esc(((c.a || '') + ' & ' + (c.b || '')).replace(/^ & | & $/g, '')) : esc(data.pageTitle || data.client.name || '');
     return '<!doctype html>\n<html lang="en">\n<head>\n<meta charset="utf-8">\n<meta name="viewport" content="width=device-width,initial-scale=1">\n<meta name="generator" content="Portland Content proposal builder">\n' +
       '<meta name="robots" content="noindex">\n<title>' + (name || 'Your guide') + '</title>\n<link rel="canonical" href="' + a + '">\n<meta http-equiv="refresh" content="0; url=' + a + '">\n' +
-      '<script>location.replace(' + JSON.stringify(to) + ');<\/script>\n</head>\n<body>\n<p style="font:16px/1.5 sans-serif;padding:24px">Your guide is at <a href="' + a + '">' + a.replace('https://', '') + '</a>.</p>\n' +
+      '<script>location.replace(' + JSON.stringify(to) + ');<\/script>\n</head>\n<body>\n<p style="font:16px/1.5 sans-serif;padding:24px">' + (isCouple() ? 'Your guide' : 'Your proposal') + ' is at <a href="' + a + '">' + a.replace('https://', '') + '</a>.</p>\n' +
       '<script type="application/json" id="proposal-data">\n' + JSON.stringify(out, null, 1).replace(/</g, '\\u003c') + '\n<\/script>\n</body>\n</html>\n';
   }
   function cgState(){
@@ -846,7 +848,7 @@ body[data-couple="1"] details.gen{display:none}
   function unb64(s){ var bin = atob(String(s).replace(/\s/g, '')), u = new Uint8Array(bin.length); for (var i = 0; i < bin.length; i++) u[i] = bin.charCodeAt(i); return new TextDecoder().decode(u); }
   /* the page data as published: what the page draws, plus the form so "Open it here" can bring it back */
   function published(){ var out = page(data); out.form = data; out.builderId = id; out.published = new Date().toISOString(); return out; }
-  window.PCBuilder = { html: function () { var o = published(); return isCouple() ? guidePage(o) : PCProposal.shell(o); }, data: function () { return data; }, squarespace: function () { return CoupleGuide.squarespace(guide()); } };
+  window.PCBuilder = { html: function () { var o = published(); return isCouple() ? guidePage(o) : PCProposal.shell(o); }, data: function () { return data; }, squarespace: function () { return isCouple() ? CoupleGuide.squarespace(guide()) : PCProposal.squarespace(published()); } };
   /* the block for a hand paste; Mac and web design put it live with CoupleGuide.live from the editor (COUPLE-GUIDE-FORMAT.md) */
   $('cgCopy').addEventListener('click', function () {
     var m = $('cgMsg'), b = this, t;
@@ -915,8 +917,9 @@ body[data-couple="1"] details.gen{display:none}
     });
   }
   function done(s, msg, t){
-    var url = guideStubbed() ? MWF_SITE + s : t.site + s, m = $('pubMsg'), l = $('liveLink');
-    if (guideStubbed()) msg = 'Saved. Send the site address below; it opens once the guide is live on macweddingfilms.com (CoupleGuide.live from the Squarespace editor).';
+    var url = guideStubbed() ? siteHome() + s : t.site + s, m = $('pubMsg'), l = $('liveLink');
+    if (guideStubbed()) msg = isCouple() ? 'Saved. Send the site address below; it opens once the guide is live on macweddingfilms.com (CoupleGuide.live from the Squarespace editor).' :
+      'Saved. Send the site address below; it opens once the proposal is live on macfilmproductions.com (CoupleGuide.liveProposal from the Squarespace editor).';
     m.className = 'msg ok'; m.textContent = msg;
     l.hidden = false; l.innerHTML = '<a href="' + url + '" target="_blank" rel="noopener">' + url.replace('https://', '') + '</a><button class="btn sm" type="button" id="copy">Copy link</button>';
     $('copy').onclick = function () { navigator.clipboard.writeText(url).then(function () { $('copy').textContent = 'Copied'; }, function () { $('copy').textContent = 'Select the link to copy it'; }); };
