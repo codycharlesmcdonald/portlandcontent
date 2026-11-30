@@ -126,6 +126,12 @@
       var frames = reel.map(function (src) { return '<img src="' + esc(src) + '" alt="">'; }).join('');
       h.push('</article></main><div class="reel" aria-hidden="true"><div class="track">' + frames + frames + '</div></div><main><article class="wrap view rest">');
     }
+    /* Reel's full-bleed image grounds behind the ideas and the close, so no section is the plain page colour
+       (Cody, Nov 30: "this bland boring background would have never made it as a slide in the pitch studio decks").
+       The builder's Slide grounds list wins; with none, two stills from the strip. */
+    var slides = String(b.slides || '').split(/\n+/).map(function (x) { return x.trim(); }).filter(Boolean);
+    if (!slides.length && reel.length) slides = [reel[Math.min(2, reel.length - 1)], reel[Math.min(5, reel.length - 1)]];
+    if (slides.length) h.push('<style>.pcp.d-reel{--slide-a:url("' + esc(slides[0]) + '");--slide-b:url("' + esc(slides[1] || slides[0]) + '")}</style>');
 
     var duo = ideas.length && cal.mode === 'year' && calItems.length;
     if (duo) h.push('<div class="duo">');

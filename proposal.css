@@ -371,6 +371,28 @@ img{max-width:100%}
 .pcp.d-reel .ideas h3{font-size:clamp(20px,2vw,25px); letter-spacing:.01em; line-height:1.05}
 .pcp.d-reel .total{border:0; background:var(--bg-2); padding:clamp(20px,2.6vw,32px)}
 .pcp.d-reel .total .k{text-transform:uppercase; letter-spacing:.18em; font-size:12px; font-weight:700}
+/* Slides: every stretch of the page gets its own full-bleed ground, the way a deck changes slides
+   (Cody, Nov 30: "this bland boring background would have never made it as a slide in the pitch studio decks").
+   Lede on the accent, ideas and year over a still, the plain sections on paper, picks on the base, films on the second accent, close over a still.
+   Solid grounds bleed with a box-shadow clipped to the section; image grounds use a 100vw layer behind it. */
+.pcp.d-reel{--base:var(--bg); --paper:var(--ink); --hi:var(--accent); --hi2:var(--accent-2); overflow-x:clip;
+  background-image:radial-gradient(70vw 60vw at 0% 0%, color-mix(in srgb, var(--accent) 16%, transparent), transparent 70%), radial-gradient(60vw 50vw at 100% 40%, color-mix(in srgb, var(--accent-2) 12%, transparent), transparent 70%); background-repeat:no-repeat}
+.pcp.d-reel::after{content:""; position:fixed; inset:0; pointer-events:none; z-index:60; opacity:.09; mix-blend-mode:overlay;
+  background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='180' height='180'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E")}
+.pcp.d-reel .rest > .sec, .pcp.d-reel .rest > .duo{margin-top:0; padding-block:clamp(64px,9vw,128px)}
+.pcp.d-reel .lede, .pcp.d-reel .rest > .sec:not([id]):not(#build ~ .sec), .pcp.d-reel #films, .pcp.d-reel #build ~ .sec{background:var(--bg); color:var(--ink); box-shadow:0 0 0 100vmax var(--bg); clip-path:inset(0 -100vmax)}
+.pcp.d-reel .lede{--bg:var(--hi); --ink:var(--base); --accent:var(--base); --mute:color-mix(in srgb, var(--base) 80%, var(--hi)); --rule:color-mix(in srgb, var(--base) 22%, var(--hi)); padding-block:clamp(72px,11vw,150px); margin-top:0}
+.pcp.d-reel .lede h2{font-size:clamp(44px,6.4vw,96px); text-transform:uppercase; line-height:.9}
+.pcp.d-reel .reel{margin-block:0}
+.pcp.d-reel .rest > .sec:not([id]):not(#build ~ .sec){--bg:var(--paper); --ink:var(--base); --accent:var(--base); --accent-2:var(--base); --bg-2:color-mix(in srgb, var(--base) 7%, var(--paper)); --mute:color-mix(in srgb, var(--base) 78%, var(--paper)); --rule:color-mix(in srgb, var(--base) 18%, var(--paper))}
+.pcp.d-reel #films, .pcp.d-reel #build ~ .sec{--bg:var(--hi2); --ink:var(--base); --accent:var(--base); --accent-2:var(--base); --bg-2:color-mix(in srgb, var(--base) 10%, var(--hi2)); --mute:color-mix(in srgb, var(--base) 82%, var(--hi2)); --rule:color-mix(in srgb, var(--base) 25%, var(--hi2))}
+.pcp.d-reel .rest > .duo, .pcp.d-reel .rest > #ideas{position:relative; isolation:isolate}
+.pcp.d-reel .rest > .duo::before, .pcp.d-reel .rest > #ideas::before{content:""; position:absolute; z-index:-1; top:0; bottom:0; left:50%; width:100vw; margin-left:-50vw;
+  background:linear-gradient(180deg, color-mix(in srgb, var(--base) 72%, transparent), color-mix(in srgb, var(--base) 90%, transparent) 45%, var(--base)), var(--slide-a, none) center / cover no-repeat}
+.pcp.d-reel .rest > .duo .ideas li{background:color-mix(in srgb, var(--base) 70%, transparent); -webkit-backdrop-filter:blur(10px); backdrop-filter:blur(10px)}
+.pcp.d-reel .close{border-top:0; margin-top:0; padding-block:clamp(96px,14vw,200px) clamp(64px,8vw,110px);
+  background:linear-gradient(180deg, color-mix(in srgb, var(--base) 55%, transparent), color-mix(in srgb, var(--base) 92%, transparent) 70%), var(--slide-b, none) center / cover no-repeat, var(--base)}
+.pcp.d-reel .close h2{font-weight:800; font-stretch:75%; text-transform:uppercase; font-size:clamp(40px,5.6vw,80px); line-height:.92}
 .pcp.d-reel .rv{opacity:0; transform:translateY(28px); transition:opacity .9s ease, transform .9s cubic-bezier(.2,.7,.2,1)}
 .pcp.d-reel .rv.in{opacity:1; transform:none}
 @media (prefers-reduced-motion: reduce){
