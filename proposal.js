@@ -348,6 +348,12 @@
        Sections rise in as they enter, the hero film loops muted over its still on the live sites, and none of it runs with reduced motion. */
     var calm = root.matchMedia && root.matchMedia('(prefers-reduced-motion: reduce)').matches;
     if (el.classList.contains('d-reel')) {
+      /* strip stills can be Frameset links (Cody, Nov 30: "you don't need to download if you can copy the page urls of the image");
+         one that won't load (the claude.ai artifact blocks outside images) drops out instead of showing a broken frame */
+      [].forEach.call(el.querySelectorAll('.reel img'), function (im) {
+        var gone = function () { im.remove(); };
+        if (im.complete && !im.naturalWidth) gone(); else im.addEventListener('error', gone);
+      });
       var loopEl = el.querySelector('.art .loop');
       if (loopEl && !calm && /(^|\.)(portlandcontent\.com|macfilmproductions\.com|localhost|127\.0\.0\.1)$/.test(location.hostname)) {
         var lf = document.createElement('iframe'); lf.src = loopEl.getAttribute('data-loop') + 'background=1&muted=1&loop=1&dnt=1'; lf.title = 'Film loop'; lf.allow = 'autoplay'; lf.setAttribute('tabindex', '-1');

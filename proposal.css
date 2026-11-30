@@ -388,8 +388,8 @@ img{max-width:100%}
 .pcp.d-reel #films, .pcp.d-reel #build ~ .sec{--bg:var(--hi2); --ink:var(--base); --accent:var(--base); --accent-2:var(--base); --bg-2:color-mix(in srgb, var(--base) 10%, var(--hi2)); --mute:color-mix(in srgb, var(--base) 82%, var(--hi2)); --rule:color-mix(in srgb, var(--base) 25%, var(--hi2))}
 .pcp.d-reel .rest > .duo, .pcp.d-reel .rest > #ideas{position:relative; isolation:isolate}
 .pcp.d-reel .rest > .duo::before, .pcp.d-reel .rest > #ideas::before{content:""; position:absolute; z-index:-1; top:0; bottom:0; left:50%; width:100vw; margin-left:-50vw;
-  background:linear-gradient(180deg, color-mix(in srgb, var(--base) 72%, transparent), color-mix(in srgb, var(--base) 90%, transparent) 45%, var(--base)), var(--slide-a, none) center / cover no-repeat}
-.pcp.d-reel .rest > .duo .ideas li{background:color-mix(in srgb, var(--base) 70%, transparent); -webkit-backdrop-filter:blur(10px); backdrop-filter:blur(10px)}
+  background:linear-gradient(180deg, color-mix(in srgb, var(--base) 45%, transparent), color-mix(in srgb, var(--base) 78%, transparent) 50%, var(--base)), var(--slide-a, none) center / cover no-repeat}
+.pcp.d-reel .rest > .duo .ideas li, .pcp.d-reel .rest > .duo .cal12{background:color-mix(in srgb, var(--base) 70%, transparent); -webkit-backdrop-filter:blur(10px); backdrop-filter:blur(10px)}
 .pcp.d-reel .close{border-top:0; margin-top:0; padding-block:clamp(96px,14vw,200px) clamp(64px,8vw,110px);
   background:linear-gradient(180deg, color-mix(in srgb, var(--base) 55%, transparent), color-mix(in srgb, var(--base) 92%, transparent) 70%), var(--slide-b, none) center / cover no-repeat, var(--base)}
 .pcp.d-reel .close h2{font-weight:800; font-stretch:75%; text-transform:uppercase; font-size:clamp(40px,5.6vw,80px); line-height:.92}
