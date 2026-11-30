@@ -34,7 +34,8 @@
   function esc(s) { return String(s == null ? '' : s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;'); }
   /* *word* in a heading becomes the accent word */
   function em(s) { return esc(s).replace(/\*([^*]+)\*/g, '<em>$1</em>'); }
-  function money(n) { return '$' + Math.round(n).toLocaleString('en-US'); }
+  /* whole dollars unless the calc has cents (Jumbo's 2027, 11,307.50, Nov 30) */
+  function money(n) { var r = Math.round(n * 100) / 100, c = Math.abs(r - Math.round(r)) > 0.001; return '$' + r.toLocaleString('en-US', { minimumFractionDigits: c ? 2 : 0, maximumFractionDigits: c ? 2 : 0 }); }
   function ten(n) { return Math.round(n / 10) * 10; }
   function hex(c, d) { c = String(c || '').trim(); return /^#[0-9a-f]{6}$/i.test(c) && BANNED.indexOf(c.toLowerCase()) < 0 ? c : d; }
   function list(a) { return Array.isArray(a) ? a : []; }
@@ -55,7 +56,8 @@
     return d;
   }
 
-  function priced(it, plan) { return Math.round((Number(it.price) || 0) * (plan ? Number(plan.factor) || 1 : 1)); }
+  /* a calc price keeps its cents; a month to month price (factor above 1) rounds to the dollar */
+  function priced(it, plan) { var f = plan ? Number(plan.factor) || 1 : 1, v = (Number(it.price) || 0) * f; return f === 1 ? Math.round(v * 100) / 100 : Math.round(v); }
   function count(it) { return it.type === 'fixed' ? 1 : it.type === 'qty' ? (Number(it.val) || 0) : (it.val ? 1 : 0); }
 
   /* ---------- the page ---------- */
@@ -152,7 +154,10 @@
 
     if (films.length) {
       h.push('<section class="sec" id="films"><p class="label">' + esc(d.filmsLabel || 'Films we made') + '</p><div class="films">' + films.map(function (x) {
-        var v = vimeo(x.vimeo), href = v ? v.page : (x.vimeo || '#');
+        var v = vimeo(x.vimeo), href = v ? v.page : x.vimeo;
+        /* a film with no link yet (not on Vimeo) shows its still and words, with nothing to click (Jumbo's 2027, Nov 30) */
+        if (!href) return '<figure><span class="v">' + '<img src="' + esc(x.thumb || '') + '" alt="' + esc(x.alt || x.title || '') + '" loading="lazy"></span>' +
+          '<figcaption><h3>' + esc(x.title || '') + '</h3>' + (x.text ? '<p>' + esc(x.text) + '</p>' : '') + '</figcaption></figure>';
         return '<figure><a class="v" ' + (v ? 'data-embed="' + esc(v.player) + '" data-vid="' + esc(v.id) + '" ' : '') + 'href="' + esc(href) + '" target="_blank" rel="noopener">' +
           '<img src="' + esc(x.thumb || '') + '" alt="' + esc(x.alt || x.title || '') + '" loading="lazy"' + (x.thumb ? '' : ' data-auto="1"') + '></a>' +
           '<figcaption><h3>' + esc(x.title || '') + '</h3>' + (x.text ? '<p>' + esc(x.text) + '</p>' : '') + '<a class="watch" href="' + esc(href) + '" target="_blank" rel="noopener">Watch the film</a></figcaption></figure>';
@@ -207,7 +212,9 @@
         var sw = li.querySelector('.sw'); if (sw) sw.checked = !!it.val;
       });
       [].forEach.call(el.querySelectorAll('[data-pp]'), function (x) { x.textContent = money(priced(packs[Number(x.getAttribute('data-pp'))], p)); });
-      var names = items.filter(function (it) { return count(it) > 0; }).map(function (it) { return it.type === 'qty' ? it.val + ' × ' + it.name.toLowerCase() : it.name.toLowerCase(); });
+      /* only the first letter drops, so names like Jumbo’s, January or Park Play keep their capitals (Nov 30) */
+      var lc = function (n) { return /^[A-Z][a-z’']/.test(n) ? n.charAt(0).toLowerCase() + n.slice(1) : n; };
+      var names = items.filter(function (it) { return count(it) > 0; }).map(function (it) { return it.type === 'qty' ? it.val + ' × ' + lc(it.name) : lc(it.name); });
       if (pack()) names.unshift(pack().name);
       if ($('what')) $('what').textContent = names.length ? 'This includes ' + joinAnd(names) + '.' : 'Pick anything above to build the plan.';
       if ($('sum')) $('sum').textContent = money(t);

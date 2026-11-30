@@ -478,7 +478,7 @@ body[data-couple="1"] details.gen{display:none}
     var mode = data.calendar.mode;
     if (kind === 'area') return '<label class="f"><span>' + lab + '</span><textarea rows="3" ' + name + '>' + esc(v) + '</textarea></label>';
     if (kind === 'check') return '<label class="f"><span><input type="checkbox" ' + name + (v ? ' checked' : '') + '> ' + lab + '</span></label>';
-    if (kind === 'num') return '<label class="f"><span>' + lab + '</span><input type="number" min="0" step="1" ' + name + ' value="' + esc(v) + '"></label>';
+    if (kind === 'num') return '<label class="f"><span>' + lab + '</span><input type="number" min="0" step="any" ' + name + ' value="' + esc(v) + '"></label>';
     if (kind === 'url') return '<label class="f"><span>' + lab + '</span><input type="url" ' + name + ' value="' + esc(v) + '"></label>';
     if (kind === 'type') return '<label class="f"><span>' + lab + '</span><select ' + name + '>' + [['on', 'On or off'], ['qty', 'A number of them'], ['fixed', 'Always included']].map(function (o) { return '<option value="' + o[0] + '"' + (v === o[0] ? ' selected' : '') + '>' + o[1] + '</option>'; }).join('') + '</select></label>';
     if (kind === 'val') return it.type === 'fixed' ? '' : it.type === 'qty' ? '<label class="f"><span>How many to start</span><input type="number" min="0" ' + name + ' value="' + esc(Number(v) || 0) + '"></label>' : '<label class="f"><span><input type="checkbox" ' + name + (v ? ' checked' : '') + '> Starts on</span></label>';
