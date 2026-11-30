@@ -321,6 +321,11 @@
       var a = img.closest('a'); if (!a || !a.getAttribute('data-vid')) return;
       fetch('https://vimeo.com/api/oembed.json?width=1280&url=' + encodeURIComponent(a.href)).then(function (r) { return r.json(); }).then(function (j) { if (j.thumbnail_url) img.src = j.thumbnail_url; }).catch(function () {});
     });
+    /* a vertical still gives up the wide first slot, so a 9:16 film isn't a screen and a half tall (Jumbo's, Nov 30) */
+    [].forEach.call(el.querySelectorAll('.films figure img'), function (img) {
+      var t = function () { if (img.naturalHeight > img.naturalWidth) img.closest('figure').classList.add('tall'); };
+      if (img.complete && img.naturalWidth) t(); else img.addEventListener('load', t);
+    });
     var touch = root.matchMedia && root.matchMedia('(hover: none)').matches;
     [].forEach.call(el.querySelectorAll('.films a.v[data-embed]'), function (a) {
       function on() { if (a.querySelector('iframe')) return; var f = document.createElement('iframe'); f.src = a.getAttribute('data-embed') + 'background=1&muted=1&dnt=1'; f.title = 'Preview'; f.allow = 'autoplay'; f.onload = function () { f.classList.add('on'); }; a.appendChild(f); }
