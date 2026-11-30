@@ -298,7 +298,7 @@ body[data-couple="1"] details.gen{display:none}
       <p class="msg" id="pubMsg" aria-live="polite"></p>
       <p class="live" id="liveLink" hidden></p>
       <hr style="border:0; border-top:1px solid var(--rule); margin:18px 0">
-      <p class="note"><b>Connect this browser once.</b> Publishing needs a GitHub key that stays on this device only. <span id="keyState"></span></p>
+      <p class="note"><b>Connect this browser once.</b> Opening and publishing need a GitHub key that stays on this device only. <span id="keyState"></span></p>
       <!-- GitHub sign-in (OAuth or device flow) needs a server: its login endpoints send no CORS headers, so a static page can't finish it (checked Nov 25).
            The pre-filled token link sets the name, a year's expiry and Contents read and write; GitHub has no parameter for the repository, so that's the one pick. -->
       <p><a class="btn sm" id="keyLink" href="https://github.com/settings/personal-access-tokens/new?name=Proposal+builder&amp;description=Publishes+proposals+from+portlandcontent.com%2Fbuilder&amp;expires_in=365&amp;contents=write" target="_blank" rel="noopener" style="text-decoration:none">Get a key from GitHub</a></p>
@@ -761,11 +761,17 @@ body[data-couple="1"] details.gen{display:none}
   [].forEach.call(document.querySelectorAll('[data-tpl]'), function (tb) { tb.addEventListener('click', function () { open('d' + Date.now(), TEMPLATES[this.getAttribute('data-tpl')]()); $('loadMsg').className = 'msg ok'; $('loadMsg').textContent = 'Filled from the template. Change the client, colors and prices, then publish.'; }); });
 
   /* Published proposals: the builder keeps proposals.json in the site's repo, one line per page it published */
-  function RAW(repo){ return 'https://raw.githubusercontent.com/' + OWNER + '/' + repo + '/'; }
+  /* reads go through the contents API with this device's key, so they keep working when the repos are private (systems admin, Nov 30) */
+  var NOKEY = 'Opening a published page needs the GitHub key. Connect this device under Publish.';
+  function ghFile(repo, path, ref){
+    var key = store(KEY); if (!key) return Promise.reject(new Error('nokey'));
+    return fetch('https://api.github.com/repos/' + OWNER + '/' + repo + '/contents/' + path + '?ref=' + encodeURIComponent(ref || 'main'), { headers: { Authorization: 'Bearer ' + key, Accept: 'application/vnd.github.raw' }, cache: 'no-store' });
+  }
   function pagesList(){
     var names = Object.keys(TARGETS);
+    if (!store(KEY)) { PUB = []; menu(); $('pages').innerHTML = '<option value="">Connect this device to see published pages</option>'; return; }
     Promise.all(names.map(function (n) {
-      return fetch(RAW(TARGETS[n].repo) + 'main/proposals.json?x=' + Date.now(), { cache: 'no-store' }).then(function (r) { return r.ok ? r.json() : []; }).catch(function () { return []; })
+      return ghFile(TARGETS[n].repo, 'proposals.json').then(function (r) { return r.ok ? r.json() : []; }).catch(function () { return []; })
         .then(function (l) { return (l || []).map(function (p) { p.brand = n; return p; }); });
     })).then(function (ls) {
       var list = [].concat.apply([], ls).sort(function (a, b) { return String(b.published).localeCompare(String(a.published)); });
@@ -776,18 +782,19 @@ body[data-couple="1"] details.gen{display:none}
   function fromHtml(t){ var j = t.match(/<script type="application\/json" id="proposal-data">([\s\S]*?)<\/script>/); if (!j) return null; var d = JSON.parse(j[1]); return d.form ? d : null; }
   function openSlug(s, brand){
     var m = $('loadMsg'); if (!s) return; var t = T(brand);
+    if (!store(KEY)) { m.className = 'msg bad'; m.textContent = NOKEY; return; }
     m.className = 'msg'; m.textContent = 'Opening…';
     /* no brand given: look on this brand's site first, then the others */
     var order = brand ? [brand] : [data.studio].concat(Object.keys(TARGETS).filter(function (n) { return n !== data.studio; }));
     var get1 = function (i) {
       if (i >= order.length) return Promise.reject(new Error('none'));
-      return fetch(RAW(TARGETS[order[i]].repo) + 'main/' + s + '.html?x=' + Date.now(), { cache: 'no-store' }).then(function (r) { if (!r.ok) return get1(i + 1); t = TARGETS[order[i]]; return r.text(); }, function () { return get1(i + 1); });
+      return ghFile(TARGETS[order[i]].repo, s + '.html').then(function (r) { if (r.status === 401) throw new Error('401'); if (!r.ok) return get1(i + 1); t = TARGETS[order[i]]; return r.text(); }, function (e) { if (e && e.message === '401') throw e; return get1(i + 1); });
     };
     get1(0).then(function (t) {
       var d = fromHtml(t);
       if (!d) { m.className = 'msg bad'; m.textContent = 'That page was built by hand, so it can’t open here.'; return; }
       open(d.builderId || ('d' + Date.now()), d.form); m.className = 'msg ok'; m.textContent = 'Opened ' + s + '. Changes go live when you publish.';
-    }).catch(function () { m.className = 'msg bad'; m.textContent = 'No page at ' + t.site.replace('https://', '') + s + '.'; });
+    }).catch(function (e) { m.className = 'msg bad'; m.textContent = e && e.message === '401' ? 'GitHub didn’t accept this device’s key. Connect it again under Publish.' : 'No page at ' + t.site.replace('https://', '') + s + '.'; });
   }
   $('pages').addEventListener('change', function () { var v = this.value.split('|'); openSlug(v[1], v[0]); });
   $('load').addEventListener('click', function () { openSlug(slugify($('loadSlug').value)); });
@@ -796,21 +803,22 @@ body[data-couple="1"] details.gen{display:none}
   function versions(){
     var s = data.slug, m = $('verMsg'), box = $('versions'), key = store(KEY);
     if (!s) { m.className = 'msg'; m.textContent = 'Give the page a web address first.'; return; }
+    if (!key) { m.className = 'msg bad'; m.textContent = 'Past versions need the GitHub key. Connect this device under Publish.'; box.innerHTML = ''; return; }
     m.className = 'msg'; m.textContent = 'Looking…'; box.innerHTML = '';
-    fetch('https://api.github.com/repos/' + OWNER + '/' + T().repo + '/commits?per_page=30&path=' + encodeURIComponent(s + '.html'), { headers: key ? { Authorization: 'Bearer ' + key, Accept: 'application/vnd.github+json' } : { Accept: 'application/vnd.github+json' }, cache: 'no-store' }).then(function (r) { if (!r.ok) throw new Error(r.status); return r.json(); }).then(function (cs) {
+    fetch('https://api.github.com/repos/' + OWNER + '/' + T().repo + '/commits?per_page=30&path=' + encodeURIComponent(s + '.html'), { headers: { Authorization: 'Bearer ' + key, Accept: 'application/vnd.github+json' }, cache: 'no-store' }).then(function (r) { if (!r.ok) throw new Error(r.status); return r.json(); }).then(function (cs) {
       if (!cs.length) { m.textContent = 'Nothing published at ' + s + ' yet.'; return; }
       m.textContent = '';
       box.innerHTML = cs.map(function (c, i) {
         var when = new Date(c.commit.committer.date).toLocaleString('en-US', { month: 'short', day: 'numeric', year: 'numeric', hour: 'numeric', minute: '2-digit' });
         return '<div class="it"><div class="bar"><b>' + esc(when) + (i ? '' : ', live now') + '</b><button class="btn sm" type="button" data-ver="' + esc(c.sha) + '" data-when="' + esc(when) + '">Restore</button></div><span class="note">' + esc(c.commit.message.split('\n')[0]) + '</span></div>';
       }).join('');
-    }).catch(function (e) { m.className = 'msg bad'; m.textContent = 'Couldn’t read the history from GitHub' + (String(e.message) === '403' ? ' just now. Try again in a few minutes, or connect this device below.' : '.'); });
+    }).catch(function (e) { m.className = 'msg bad'; m.textContent = 'Couldn’t read the history from GitHub' + (String(e.message) === '403' ? ' just now. Try again in a few minutes.' : String(e.message) === '401' ? '. Connect this device again under Publish.' : '.'); });
   }
   $('verLoad').addEventListener('click', versions);
   $('versions').addEventListener('click', function (e) {
     var b = e.target.closest('[data-ver]'); if (!b) return;
     var m = $('verMsg'); m.className = 'msg'; m.textContent = 'Restoring…';
-    fetch(RAW(T().repo) + b.getAttribute('data-ver') + '/' + data.slug + '.html').then(function (r) { if (!r.ok) throw new Error(); return r.text(); }).then(function (t) {
+    ghFile(T().repo, data.slug + '.html', b.getAttribute('data-ver')).then(function (r) { if (!r.ok) throw new Error(); return r.text(); }).then(function (t) {
       var d = fromHtml(t);
       if (!d) { m.className = 'msg bad'; m.textContent = 'That version was built by hand, so it can’t open here.'; return; }
       var keep = $('versions').innerHTML;
@@ -831,7 +839,7 @@ body[data-couple="1"] details.gen{display:none}
     fetch('https://api.github.com/repos/' + OWNER + '/' + REPO, { headers: { Authorization: 'Bearer ' + k, Accept: 'application/vnd.github+json' } }).then(function (r) { return r.json().then(function (j) { return { ok: r.ok, j: j }; }); }).then(function (x) {
       if (!x.ok) { m.className = 'msg bad'; m.textContent = 'GitHub didn’t accept that key. Check it was copied whole.'; return; }
       if (!x.j.permissions || !x.j.permissions.push) { m.className = 'msg bad'; m.textContent = 'The key works but can’t publish. Set Contents to Read and write.'; return; }
-      store(KEY, k); $('key').value = ''; keyState(); m.className = 'msg ok'; m.textContent = 'Connected. You can publish from this device now.';
+      store(KEY, k); $('key').value = ''; keyState(); pagesList(); m.className = 'msg ok'; m.textContent = 'Connected. You can open and publish from this device now.';
     }).catch(function () { m.className = 'msg bad'; m.textContent = 'Couldn’t reach GitHub. Try again in a minute.'; });
   });
   /* GitHub refuses a key name that's already taken (Cody, Nov 25, comment 10548797840), so each link names its key by device and date; 366 days fell back to 30, so 365 */
@@ -841,7 +849,7 @@ body[data-couple="1"] details.gen{display:none}
     var dev = /iPhone|Android|Mobile/i.test(navigator.userAgent) ? 'phone' : 'laptop', when = new Date().toISOString().slice(0, 16).replace('T', ' ');
     this.href = 'https://github.com/settings/personal-access-tokens/new?name=' + encodeURIComponent('Proposal builder ' + dev + ' ' + when) + '&description=' + encodeURIComponent('Publishes proposals from portlandcontent.com/builder') + '&expires_in=365&contents=write';
   });
-  $('keyForget').addEventListener('click', function () { store(KEY, null); keyState(); $('keyMsg').className = 'msg'; $('keyMsg').textContent = 'Forgotten on this device.'; });
+  $('keyForget').addEventListener('click', function () { store(KEY, null); keyState(); pagesList(); $('keyMsg').className = 'msg'; $('keyMsg').textContent = 'Forgotten on this device.'; });
 
   /* Publish: one file, <slug>.html, committed to the site's repo; GitHub Pages puts it live */
   function b64(s){ var b = new TextEncoder().encode(s), out = ''; for (var i = 0; i < b.length; i += 0x8000) out += String.fromCharCode.apply(null, b.subarray(i, i + 0x8000)); return btoa(out); }
