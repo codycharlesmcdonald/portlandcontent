@@ -359,6 +359,18 @@ img{max-width:100%}
 .pcp.d-reel .reel:hover .track{animation-play-state:paused}
 .pcp.d-reel .reel img{flex:none; display:block; height:clamp(240px,34vw,440px); width:auto; aspect-ratio:9/16; object-fit:cover}
 @keyframes pcp-drift{to{transform:translateX(-50%)}}
+/* Reel follows Pitch Studio's decks where they break the house look (Cody, artifact comment on Jumbo's 2027, Nov 30:
+   "you can loosen the design to match or meet a pitch studio design"): numbered caps section heads, filled panels. Reel only. */
+.pcp.d-reel{counter-reset:rsec}
+.pcp.d-reel .title h1, .pcp.d-reel .ideas h3{text-transform:uppercase}
+.pcp.d-reel .title h1{letter-spacing:0}
+.pcp.d-reel .sec > .label{counter-increment:rsec; text-transform:uppercase; font-size:clamp(28px,3.4vw,46px); letter-spacing:.01em}
+.pcp.d-reel .sec > .label::before{content:counter(rsec, decimal-leading-zero); font-family:var(--body); font-size:13px; font-weight:700; letter-spacing:.2em; color:var(--accent); align-self:flex-start; padding-top:.3em}
+.pcp.d-reel .ideas{display:grid; gap:10px}
+.pcp.d-reel .ideas li, .pcp.d-reel .ideas li:last-child{border:0; background:var(--bg-2); padding:clamp(16px,2vw,24px)}
+.pcp.d-reel .ideas h3{font-size:clamp(20px,2vw,25px); letter-spacing:.01em; line-height:1.05}
+.pcp.d-reel .total{border:0; background:var(--bg-2); padding:clamp(20px,2.6vw,32px)}
+.pcp.d-reel .total .k{text-transform:uppercase; letter-spacing:.18em; font-size:12px; font-weight:700}
 .pcp.d-reel .rv{opacity:0; transform:translateY(28px); transition:opacity .9s ease, transform .9s cubic-bezier(.2,.7,.2,1)}
 .pcp.d-reel .rv.in{opacity:1; transform:none}
 @media (prefers-reduced-motion: reduce){
