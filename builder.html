@@ -407,6 +407,17 @@ body[data-couple="1"] details.gen{display:none}
     return '<!doctype html>\n<html lang="en">\n<head>\n<meta charset="utf-8">\n<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">\n<meta name="generator" content="Portland Content proposal builder">\n' +
       guide() + '\n<script type="application/json" id="proposal-data">\n' + JSON.stringify(out, null, 1).replace(/</g, '\\u003c') + '\n<\/script>\n</html>\n';
   }
+  /* a wedding guide's address is its page on macweddingfilms.com (Cody, comment 10557356793): the proposals copy is a redirect there
+     that keeps the couple's profile, so the builder can open it again. The starters have no site page, so they publish in full. */
+  var MWF_SITE = 'https://www.macweddingfilms.com/';
+  function guideStubbed(){ return isCouple() && !/^(sample-)?client-and-partner$/.test(data.slug || ''); }
+  function guideStub(out){
+    var to = MWF_SITE + data.slug, a = esc(to), c = data.couple || {}, name = esc(((c.a || '') + ' & ' + (c.b || '')).replace(/^ & | & $/g, ''));
+    return '<!doctype html>\n<html lang="en">\n<head>\n<meta charset="utf-8">\n<meta name="viewport" content="width=device-width,initial-scale=1">\n<meta name="generator" content="Portland Content proposal builder">\n' +
+      '<meta name="robots" content="noindex">\n<title>' + (name || 'Your guide') + '</title>\n<link rel="canonical" href="' + a + '">\n<meta http-equiv="refresh" content="0; url=' + a + '">\n' +
+      '<script>location.replace(' + JSON.stringify(to) + ');<\/script>\n</head>\n<body>\n<p style="font:16px/1.5 sans-serif;padding:24px">Your guide is at <a href="' + a + '">' + a.replace('https://', '') + '</a>.</p>\n' +
+      '<script type="application/json" id="proposal-data">\n' + JSON.stringify(out, null, 1).replace(/</g, '\\u003c') + '\n<\/script>\n</body>\n</html>\n';
+  }
   function cgState(){
     var on = isCouple();
     document.body.setAttribute('data-couple', on ? '1' : '0');
@@ -865,7 +876,7 @@ body[data-couple="1"] details.gen{display:none}
     if (!key) { m.className = 'msg warn'; m.textContent = 'Connect this device first, below.'; return; }
     busy = true; m.className = 'msg'; m.textContent = 'Publishing…';
     var t = T(), repoApi = 'https://api.github.com/repos/' + OWNER + '/' + t.repo, api = repoApi + '/contents/' + s + '.html', H = { Authorization: 'Bearer ' + key, Accept: 'application/vnd.github+json' };
-    var out = published(), html = isCouple() ? guidePage(out) : PCProposal.shell(out);
+    var out = published(), html = guideStubbed() ? guideStub(out) : isCouple() ? guidePage(out) : PCProposal.shell(out);
     /* the one key covers every brand's repo; one that can't reach this brand's repo yet gets a plain line, not a failed publish */
     fetch(repoApi, { headers: H, cache: 'no-store' }).then(function (r) {
       if (r.status === 401) throw new Error('401');
@@ -904,7 +915,8 @@ body[data-couple="1"] details.gen{display:none}
     });
   }
   function done(s, msg, t){
-    var url = t.site + s, m = $('pubMsg'), l = $('liveLink');
+    var url = guideStubbed() ? MWF_SITE + s : t.site + s, m = $('pubMsg'), l = $('liveLink');
+    if (guideStubbed()) msg = 'Saved. Send the site address below; it opens once the guide is live on macweddingfilms.com (CoupleGuide.live from the Squarespace editor).';
     m.className = 'msg ok'; m.textContent = msg;
     l.hidden = false; l.innerHTML = '<a href="' + url + '" target="_blank" rel="noopener">' + url.replace('https://', '') + '</a><button class="btn sm" type="button" id="copy">Copy link</button>';
     $('copy').onclick = function () { navigator.clipboard.writeText(url).then(function () { $('copy').textContent = 'Copied'; }, function () { $('copy').textContent = 'Select the link to copy it'; }); };
