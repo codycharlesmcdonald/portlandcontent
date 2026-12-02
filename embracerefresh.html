@@ -40,7 +40,7 @@
 #v-scope .htotal span{color:var(--mute); font-size:14px}
 #v-scope .htotal b{font-family:var(--display); font-weight:400; font-size:30px; line-height:1; color:var(--accent); transition:color .3s ease}
 #v-scope .htotal.bump b{color:var(--ink)}
-#v-scope .phototog{appearance:none; background:none; border:0; border-bottom:2px solid transparent; padding:8px 0 6px; font:inherit; font-size:14px; color:var(--mute); cursor:pointer}
+#v-scope .phototog{appearance:none; background:none; border:0; border-bottom:2px solid transparent; padding:8px 0 6px; min-width:44px; min-height:44px; font:inherit; font-size:14px; color:var(--mute); cursor:pointer}
 #v-scope .phototog[aria-pressed="true"]{color:var(--ink); border-bottom-color:var(--accent)}
 #v-scope .phototog + .htotal{margin-left:0}
 @media (max-width:520px){ #v-scope .top .wrap{column-gap:14px} #v-scope .phototog{font-size:13px} #v-scope .brand small{display:none} #v-scope .htotal b{font-size:24px} #v-scope .htotal span{font-size:13px} }
@@ -58,7 +58,7 @@
 #v-scope .piece{display:grid; grid-template-columns:30px minmax(0,1fr) minmax(150px,auto); gap:6px 24px; padding-block:22px; border-top:1px solid var(--rule); align-items:baseline; cursor:pointer}
 #v-scope .pieces > .piece:last-child{border-bottom:1px solid var(--rule)}
 #v-scope .tick{position:relative; display:block; width:22px; height:22px; transform:translateY(4px)}
-#v-scope .tick input{position:absolute; inset:0; opacity:0; margin:0; cursor:pointer}
+#v-scope .tick input{position:absolute; inset:-11px; opacity:0; margin:0; cursor:pointer}
 #v-scope .tick .box{display:grid; place-items:center; width:22px; height:22px; border:1px solid var(--accent); transition:background-color .25s ease}
 #v-scope .tick .box::after{content:""; width:6px; height:11px; border-right:2px solid var(--on-accent); border-bottom:2px solid var(--on-accent); transform:translateY(-2px) rotate(45deg) scale(0); transition:transform .2s ease}
 #v-scope .tick input:checked + .box{background:var(--accent)}
@@ -178,7 +178,7 @@
 #v-scope .rail li{display:flex; justify-content:space-between; gap:12px; padding-block:8px; border-top:1px solid var(--rule); font-size:14px; color:var(--mute)}
 #v-scope .rail li b{font-family:var(--display); font-weight:400; font-size:19px; color:var(--ink)}
 #v-scope .rail .lock-btn{display:flex; justify-content:center; width:100%}
-#v-scope .rail .rl{display:block; margin-top:10px; font-size:14px; color:var(--mute)}
+#v-scope .rail .rl{display:block; margin-top:-2px; padding-block:12px; font-size:14px; color:var(--mute)}
 @media (prefers-reduced-motion:reduce){ #v-scope *{animation:none !important; transition:none !important} }
 </style>
 </head>

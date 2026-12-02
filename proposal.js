@@ -97,9 +97,9 @@
     var qs = list(d.questions).filter(function (q) { return q && String(q).trim(); });
     var name = d.client.name || 'Your proposal';
 
-    /* text on an accent fill: dark on a light accent (Mac Films yellow), white on a dark one */
-    var lum = function (c) { var n = parseInt(c.slice(1), 16); return (0.299 * (n >> 16) + 0.587 * (n >> 8 & 255) + 0.114 * (n & 255)) / 255; };
-    var onAcc = lum(acc) > 0.6 ? '#000000' : '#FFFFFF';
+    /* text on an accent fill: black or white, whichever reads better by WCAG contrast (orange and pink accents take black) */
+    var lum = function (c) { var n = parseInt(c.slice(1), 16); return [n >> 16, n >> 8 & 255, n & 255].map(function (v) { v /= 255; return v <= 0.03928 ? v / 12.92 : Math.pow((v + 0.055) / 1.055, 2.4); }).reduce(function (a, v, i) { return a + v * [0.2126, 0.7152, 0.0722][i]; }, 0); };
+    var onAcc = (lum(acc) + 0.05) / 0.05 >= 1.05 / (lum(acc) + 0.05) ? '#000000' : '#FFFFFF';
     var css = ':root{--bg:' + bg + ';--ink:' + ink + ';--accent:' + acc + ';--accent-2:' + acc2 + ';--on-accent:' + onAcc + ';--display:' + f.display + ';--body:' + f.body + '}';
     var h = [];
     h.push('<style>' + css + '</style>');
